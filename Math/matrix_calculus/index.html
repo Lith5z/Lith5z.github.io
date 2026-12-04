@@ -762,8 +762,6 @@
       
         
       
-        
-      
     
     
     
@@ -936,34 +934,6 @@
     
   
     优化器 自适应
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../AI/deep_learning_basic/loss_func/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    损失函数
   
 
     
@@ -3931,12 +3901,12 @@
 <h1 id="_1">矩阵相关的微积分<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <h2 id="nabla">nabla算子<a class="headerlink" href="#nabla" title="Permanent link">&para;</a></h2>
 <p>读作nabla/del，又称哈密顿算子</p>
-<p>首先区分两种函数，<strong>数量值函数和向量值函数</strong>，分别把由单个或多个自变量构成的输入向量</p>
+<p>首先区分两种函数，<strong>数量值函数 <span class="arithmatex">\(f\)</span> 和向量值函数 <span class="arithmatex">\(\vec f\)</span></strong>，分别把由单个或多个自变量构成的输入向量</p>
 <div class="arithmatex">\[\vec x = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} \in \R^n\]</div>
 <p>映射到一个数和一个向量</p>
 <div class="arithmatex">\[f : \R^n \rightarrow \R\]</div>
 <div class="arithmatex">\[\vec f : \R^n \rightarrow \R^m\]</div>
-<p>然后定义nabla算子（函数到函数的映射）</p>
+<p>然后定义nabla算子（函数到函数的映射），形式上看，这是一个向量</p>
 <div class="arithmatex">\[\nabla = [\frac{\partial}{\partial x_1} , \frac{\partial}{\partial x_2} , \dots , \frac{\partial}{\partial x_n}]^T\]</div>
 <h3 id="_2">梯度<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h3>
 <p>当nabla算子作用在数量值函数时，得到一个向量值函数 <span class="arithmatex">\(\nabla f\)</span>，这个函数就是原函数的梯度</p>
@@ -4020,7 +3990,7 @@
 <h3 id="_8">常用导数表<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h3>
 <p>尽管可以自己写出微分求导，但是还是需要记忆</p>
 <ul>
-<li><span class="arithmatex">\(\nabla_x Ax = A^T\)</span></li>
+<li><span class="arithmatex">\(\nabla_x Ax = A^T\)</span>两边转置得</li>
 <li><span class="arithmatex">\(\nabla_x x^T A = A\)</span></li>
 <li><span class="arithmatex">\(\nabla_x x^T A x = (A + A^T)x\)</span></li>
 <li><span class="arithmatex">\(\nabla_x ||x||^2 = \nabla_x x^T x = 2x\)</span></li>
@@ -4054,7 +4024,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年10月1日 09:04:11 UTC">2026年10月1日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月4日 09:22:36 UTC">2026年12月4日</span>
   </span>
 
     

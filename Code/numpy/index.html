@@ -762,8 +762,6 @@
       
         
       
-        
-      
     
     
     
@@ -936,34 +934,6 @@
     
   
     优化器 自适应
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../AI/deep_learning_basic/loss_func/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    损失函数
   
 
     
@@ -3960,7 +3930,7 @@
 需要拷贝，使用<code>.copy()</code>方法</p>
 <h2 id="_4">访问<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h2>
 <p>下标<code>[]</code>访问
-二维数组一般使用<code>[i,j]</code>的形式访问，<code>[i][j]</code>也可以</p>
+二维数组一般使用<code>[i,j]</code>的形式访问（推荐写法），<code>[i][j]</code>也可以</p>
 <h3 id="_5">切片<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <p>注意numpy切片得到的不是拷贝，是一个视图，这和py列表不一致
 需要创建拷贝就使用<code>arr[:, 0:2].copy()</code></p>
@@ -3977,7 +3947,7 @@
 </code></pre></div></p>
 <p>提取行列
 切片的时候某个参数不写冒号，就可以提取矩阵的某一行列
-比如<code>arr[1, :]</code>就是提取第1行，保留所有列（可以简写为<code>arr[1]</code>）
+比如<code>arr[1, :]</code>就是提取第1行，保留所有列（可以简写为<code>arr[1]</code>，这也就是为什么[i][j]可以访问二维数组）
 提取列的时候不会输出<code>n*1</code>的二维数组，而是一维向量</p>
 <h3 id="_6">花哨索引<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h3>
 <p>允许使用数组作为下标来访问元素，需要使用双层中括号（传入一或多个列表）
@@ -4100,7 +4070,7 @@ mean std 均值和标准差
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年9月17日 12:58:41 UTC">2026年9月17日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月4日 09:22:36 UTC">2026年12月4日</span>
   </span>
 
     

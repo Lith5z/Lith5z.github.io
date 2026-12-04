@@ -762,8 +762,6 @@
       
         
       
-        
-      
     
     
     
@@ -936,34 +934,6 @@
     
   
     优化器 自适应
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../AI/deep_learning_basic/loss_func/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    损失函数
   
 
     
@@ -3921,6 +3891,9 @@
 <p>根据标签维度的数量，分为一维对象Series（和字典的功能一致）和多维对象DataFrame（类似表格）</p>
 <p>pandas中标签values、行标签index、列标签columns都是通过numpy数组储存的
 使用<code>.values</code> <code>.index</code> <code>.columns</code>获取标签和索引，类型都是np数组</p>
+<p>pandas -&gt; numpy -&gt; torch.tensor
+用切片划分input-X和output-y
+记得指定<code>dtype=float32</code>，否则numpy默认是64位，tensor运算会报错</p>
 <h2 id="_2">创建<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <h3 id="_3">一维对象<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h3>
 <p>类似numpy通过列表创建数组，pandas可以通过字典创建一维Series对象
@@ -4013,13 +3986,27 @@ np.sum(arr) -&gt; sr.sum()</p>
 <p><code>.fillna(val)</code> 以val填充缺失值
 注意返回的是一个副本，要<code>X = X["Age"].fillna(X["Age"].median)</code>
 也可以不指定val，添加参数<code>method="ffill"</code>/<code>"bfill"</code>用前/后一个值填充</p>
+<p>把string的类别缺失值转换为one-hot编码
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1">#    NumRooms Alley</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="c1"># 0       3.0  Pave</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="c1"># 1       2.0   NaN</span>
+<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="c1"># 2       4.0   NaN</span>
+<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="c1"># 3       3.0   NaN</span>
+<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="n">inputs</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">get_dummies</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">dummy_na</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="c1">#    NumRooms  Alley_Pave  Alley_nan</span>
+<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="c1"># 0       3.0        True      False</span>
+<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="c1"># 1       2.0       False       True</span>
+<a id="__codelineno-6-10" name="__codelineno-6-10" href="#__codelineno-6-10"></a><span class="c1"># 2       4.0       False       True</span>
+<a id="__codelineno-6-11" name="__codelineno-6-11" href="#__codelineno-6-11"></a><span class="c1"># 3       3.0       False       True</span>
+</code></pre></div>
+这里的<code>dummy_na=True</code>意思是把NaN缺失值单独设置一个特征列</p>
 <h2 id="csv">读写CSV<a class="headerlink" href="#csv" title="Permanent link">&para;</a></h2>
 <ol>
 <li>excel表格（必须有行列索引）导出为csv</li>
 <li>使用<code>df = pd.read_csv('filename.csv', index_col = 0)</code>读入文件</li>
 </ol>
-<p>这里的index_col是要不要自动补充一个编号列，如果数据集中已经有了编号的列，就传入0</p>
-<p><code>df.to_csv('filename.csv')</code></p>
+<p>这里的index_col是要不要自动补充一个index编号列，如果数据集中已经有了编号的列，就传入0</p>
+<p>把df数据导出为csv文件 <code>df.to_csv('filename.csv')</code></p>
 <h2 id="_9">简单数据分析<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <p>具体操作可见 DL概述.md</p>
 <p>print的时候可以<code>print(df.head())</code>，只显示开头一部分数据</p>
@@ -4029,10 +4016,10 @@ np.sum(arr) -&gt; sr.sum()</p>
 <p>比如泰坦尼克的例子：
 <code>df.pivot_table("是否生还", index='gender')</code>
 得到的就是表格
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>        是否生还
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a>gender
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>female 0.742038
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>male   0.188908
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>        是否生还
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>gender
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>female 0.742038
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>male   0.188908
 </code></pre></div></p>
 <p>对于连续而非分类用途的值，比如年龄、费用，需要先通过<code>pd.cut()</code>函数得到类别型数据，手动给出区间的界限；或者<code>pd.qcut()</code>给定区间数量自动分类
 比如：
@@ -4061,7 +4048,7 @@ np.sum(arr) -&gt; sr.sum()</p>
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年9月17日 12:58:41 UTC">2026年9月17日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月4日 09:22:36 UTC">2026年12月4日</span>
   </span>
 
     

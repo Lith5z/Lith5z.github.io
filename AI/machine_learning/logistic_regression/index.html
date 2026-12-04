@@ -842,7 +842,7 @@
   <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        扩展阅读
+        计算优化
       
     </span>
   </a>
@@ -851,6 +851,39 @@
       
         <li class="md-nav__item">
   <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交叉熵与最大似然估计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        扩展阅读
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         代码实现
@@ -885,8 +918,6 @@
   
     
     
-      
-        
       
         
       
@@ -1081,34 +1112,6 @@
     
   
     优化器 自适应
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../../deep_learning_basic/loss_func/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    损失函数
   
 
     
@@ -3737,7 +3740,7 @@
   <a href="#_6" class="md-nav__link">
     <span class="md-ellipsis">
       
-        扩展阅读
+        计算优化
       
     </span>
   </a>
@@ -3746,6 +3749,39 @@
       
         <li class="md-nav__item">
   <a href="#_7" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        交叉熵与最大似然估计
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_8" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        思考
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_9" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        扩展阅读
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#_10" class="md-nav__link">
     <span class="md-ellipsis">
       
         代码实现
@@ -3874,6 +3910,7 @@
 
 <h1 id="logistic-regression">逻辑回归 Logistic Regression<a class="headerlink" href="#logistic-regression" title="Permanent link">&para;</a></h1>
 <p>多分类逻辑回归又称softmax回归</p>
+<p>分类问题</p>
 <p>在[[线性回归]]的基础之上增加一个softmax函数（二分类退化为sigmoid），并换用交叉熵作为损失函数</p>
 <p>从神经网络的视角来看，逻辑回归就是一个无隐藏层的网络，输出层的神经元数量和类别数相等</p>
 <figure>
@@ -3881,8 +3918,7 @@
 </figure>
 
 <h2 id="_1">输出<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
-<p>对于其中的一个类别来说，就相当于线性回归，原始输出的范围是任意的，称为logits</p>
-<p>要将得到分类的概率，我们必须保证输出非负的且总和为1，这就需要把原始输出 <span class="arithmatex">\(z\)</span> 映射到概率的区间 <span class="arithmatex">\([0,1]\)</span> 上，这一步使用softmax</p>
+<p>对于其中的一个类别来说，就相当于线性回归，原始输出 <span class="arithmatex">\(z\)</span> 的范围是任意的，称为logits；要将得到分类的概率，我们必须保证输出非负的且总和为1，这就需要把原始输出 <span class="arithmatex">\(z\)</span> 映射到概率的区间 <span class="arithmatex">\([0,1]\)</span> 上，这一步使用softmax</p>
 <p>对于<strong>一条样本</strong> <span class="arithmatex">\(x\in\mathbb{R}^{1\times d}\)</span>，多分类逻辑回归先计算所有类别的 logits</p>
 <div class="arithmatex">\[z=xW+b\]</div>
 <ul>
@@ -3900,164 +3936,164 @@
 <li><span class="arithmatex">\(\hat Y \in \mathbb{R}^{n \times K}\)</span>，每一行是一条样本的各个类别的概率，故 softmax 是逐行进行计算的</li>
 </ul>
 <h2 id="_2">损失<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>在线性回归中，线性输出配合MSE损失时，如果以模型参数为自变量，损失函数是凸函数，因此可以通过梯度下降找到全局最优解</p>
-<p>逻辑回归使用交叉熵作为损失函数，搭配softmax，又得到一个凸函数</p>
-<p>设第 <span class="arithmatex">\(i\)</span> 个样本的真实标签为 one-hot 向量 <span class="arithmatex">\(\boldsymbol{y}_i\)</span>，模型输出的概率向量为 <span class="arithmatex">\(\hat{\boldsymbol{y}}_i\)</span>，则<strong>单个样本</strong>的损失为</p>
+<p>逻辑回归中使用的是交叉熵损失/CrossEntropyLoss</p>
+<p>设第 <span class="arithmatex">\(i\)</span> 个样本的真实标签为 one-hot 向量 <span class="arithmatex">\(y_i\)</span>，模型输出的概率向量为 <span class="arithmatex">\(\hat{y}_i\)</span>，则该样本的损失为</p>
 <div class="arithmatex">\[J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})\]</div>
 <ul>
 <li><span class="arithmatex">\(y_{ik}\)</span> 是第 <span class="arithmatex">\(i\)</span> 个样本是否属于第 <span class="arithmatex">\(k\)</span> 类</li>
 <li><span class="arithmatex">\(\hat y_{ik}\)</span> 是模型预测第 <span class="arithmatex">\(i\)</span> 个样本属于第 <span class="arithmatex">\(k\)</span> 类的概率</li>
 </ul>
-<p>因为 one-hot 标签中只有真实类别对应的元素为1，其余元素为0，所以实际上每个样本的损失只保留真实类别对应的一项。假设第 <span class="arithmatex">\(i\)</span> 个样本属于第 <span class="arithmatex">\(c\)</span> 类，那么</p>
-<div class="arithmatex">\[J_i=-\log(\hat y_{ic})\]</div>
-<p>预测真实类别的概率 <span class="arithmatex">\(\hat y_{ic}\)</span> 越接近1，损失越接近0；如果这个概率越接近0，损失会趋于无穷大。因此，交叉熵会迫使模型不仅预测正确，还要对正确类别保持较高的置信度</p>
-<p>代入softmax，得到最后的表达式</p>
-<div class="arithmatex">\[J_i =-\log\left( \frac{e^{z_{ic}}} {\sum_{j=1}^K e^{z_{ij}}} \right) =-z_{ic}+\log\left(\sum_{j=1}^K e^{z_{ij}}\right)\]</div>
-<p>可以看到，对于样本 <span class="arithmatex">\(x_i\)</span> 的正确类 <span class="arithmatex">\(z_{ic}\)</span>，softmax的指数部分和交叉熵的对数部分相互抵消了，只剩下一个logits；第二项则是一个log-sum-exp形式</p>
-<p>实际计算时会再结合softmax的平移不变性，可以避免指数运算造成数值溢出</p>
-<p>这也是PyTorch中使用逻辑回归时，不需要在模型最后添加<code>nn.Softmax(dim=-1)</code>的原因：直接将 logits 传给<code>nn.CrossEntropyLoss()</code>即可，该损失函数内部会以数值稳定的方式完成log-softmax和交叉熵的计算</p>
-<p>对包含 <span class="arithmatex">\(n\)</span> 个样本的<strong>batch</strong>，取平均，得到总体损失，其他部分同理</p>
-<div class="arithmatex">\[J = -\frac{1}{n} \sum_{i=1}^n \sum_{k=1}^K y_{ik} \log(\hat y_{ik})\]</div>
+<p>对包含 <span class="arithmatex">\(n\)</span> 个样本的<strong>batch</strong>，取平均，得到总体损失</p>
+<div class="arithmatex">\[J = \frac{1}{n} \sum_{i=1}^n J_i\]</div>
 <h2 id="_3">多分类的梯度<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
-<p>得到损失函数之后，就可以按着[[线性回归]]的梯度下降去更新参数了</p>
-<p>二分类的推导很简单，这里略去，下面重点求多分类的梯度</p>
+<p>二分类的推导很简单，这里略去</p>
+<p>其实最重要的结论是，这和线性回归里是相似的</p>
+<div class="arithmatex">\[\frac{\partial J_i}{\partial z_{ik}} = \hat y_{ik}-y_{ik}\]</div>
 <h3 id="_4">逐元素形式<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
-<p>接下来推导 <span class="arithmatex">\(\nabla_{w_k} J\)</span>，其中 <span class="arithmatex">\(w_k\in\mathbb{R}^{d\times 1}\)</span> 是 <span class="arithmatex">\(W\)</span> 的第 <span class="arithmatex">\(k\)</span> 列</p>
-<p>对单个样本 <span class="arithmatex">\((x_i, y_i)\)</span>，用链式法则。注意损失中每个 <span class="arithmatex">\(\hat y_{ij}\)</span> 都有贡献，而每个 <span class="arithmatex">\(\hat y_{ij}\)</span> 又都依赖 <span class="arithmatex">\(z_{ik}\)</span>，所以要加上对 <span class="arithmatex">\(j\)</span> 的求和：</p>
-<div class="arithmatex">\[\frac{\partial J_i}{\partial w_k}=\sum_{j=1}^K \frac{\partial J_i}{\partial \hat y_{ij}} \cdot \frac{\partial \hat y_{ij}}{\partial z_{ik}} \cdot \frac{\partial z_{ik}}{\partial w_k}\]</div>
-<p>逐项计算，其中</p>
-<div class="arithmatex">\[\frac{\partial J_i}{\partial \hat y_{ij}} = -\frac{y_{ij}}{\hat y_{ij}}\]</div>
-<p>第二项比较复杂，二分类里 sigmoid 的导数是标量 <span class="arithmatex">\(\hat y(1-\hat y)\)</span>，但 softmax 的每个输出 <span class="arithmatex">\(\hat y_{ij}\)</span> 都通过分母依赖<strong>所有</strong> <span class="arithmatex">\(z_{i1},\dots,z_{iK}\)</span>，所以导数要分 <span class="arithmatex">\(j=k\)</span> 和 <span class="arithmatex">\(j \neq k\)</span> 两种情况：</p>
-<div class="arithmatex">\[\frac{\partial \hat y_{ij}}{\partial z_{ik}} = \begin{cases} \hat y_{ik} (1 - \hat y_{ik}) &amp; j = k \\ -\hat y_{ij} \hat y_{ik} &amp; j \neq k \end{cases}\]</div>
-<div class="arithmatex">\[\frac{\partial z_{ik}}{\partial w_k} = x_i^T\]</div>
-<p>代入导数，把求和拆成 <span class="arithmatex">\(j=k\)</span> 的一项和 <span class="arithmatex">\(j \neq k\)</span> 的其余项：</p>
-<div class="arithmatex">\[\frac{\partial J_i}{\partial w_k}=-\left[ \frac{y_{ik}}{\hat y_{ik}} \cdot \hat y_{ik} (1-\hat y_{ik}) + \sum_{j \neq k} \frac{y_{ij}}{\hat y_{ij}} \cdot (-\hat y_{ij} \hat y_{ik}) \right] x_i^T=-\left[ y_{ik} (1-\hat y_{ik}) - \hat y_{ik} \sum_{j \neq k} y_{ij} \right] x_i^T\]</div>
-<p>用 one-hot 和为1的性质 <span class="arithmatex">\(\sum_{j \neq k} y_{ij} + y_{ik} = 1\)</span> 整理括号里的项：</p>
-<div class="arithmatex">\[= -\left[ y_{ik} - \hat y_{ik} \left( y_{ik} + \sum_{j \neq k} y_{ij} \right) \right] x_i^T = (\hat y_{ik} - y_{ik})\, x_i^T\]</div>
-<p>对所有样本取平均，最后的结果是</p>
-<div class="arithmatex">\[\nabla_{w_k} J = \frac{1}{n} \sum_{i=1}^n (\hat y_{ik} - y_{ik})\, x_i^T\]</div>
-<p>同理可得偏置的梯度：</p>
+<p>逐元素形式的推导要先对原始公式化简，会方便很多。核心思路是，one-hot标签只有真实类别对应的元素为1，其余元素为0；以及softmax的指数和交叉熵的对数可以抵消。先从交叉熵的原始公式出发</p>
+<div class="arithmatex">\[J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})\]</div>
+<p>假设第 <span class="arithmatex">\(i\)</span> 个样本属于第 <span class="arithmatex">\(c\)</span> 类，由于one-hot向量 <span class="arithmatex">\(\mathbf{y}_i\)</span> 只有 <span class="arithmatex">\(y_{ic} = 1\)</span> 其余元素为0，上面的求和式只剩下一项</p>
+<div class="arithmatex">\[J_i=-\log(\hat y_{ic})\]</div>
+<p>然后 <span class="arithmatex">\(\hat{y_{ic}}\)</span> 代入softmax，得到最后的表达式，这时候就没有y项了</p>
+<div class="arithmatex">\[J_i =-\log\left( \frac{e^{z_{ic}}} {\sum_{j=1}^K e^{z_{ij}}} \right) =-z_{ic}+\log\left(\sum_{j=1}^K e^{z_{ij}}\right)\]</div>
+<p>接下来推导 <span class="arithmatex">\(\nabla_{\mathbf{w}_k} J\)</span>，其中 <span class="arithmatex">\(\mathbf{w}_k\in\mathbb{R}^{d\times 1}\)</span> 是 <span class="arithmatex">\(W\)</span> 的第 <span class="arithmatex">\(k\)</span> 列（被用于计算 <span class="arithmatex">\(\hat{y_{ik}}\)</span>）。对单个样本 <span class="arithmatex">\((\mathbf{x}_i, \mathbf{y}_i)\)</span>，设其真实类别为 <span class="arithmatex">\(c\)</span>，用链式法则</p>
+<div class="arithmatex">\[\frac{\partial J_i}{\partial \mathbf{w}_k} = \frac{\partial J_i}{\partial z_{ik}} \frac{\partial z_{ik}}{\partial \mathbf{w}_k}\]</div>
+<p>第一项</p>
+<div class="arithmatex">\[\frac{\partial J_i}{\partial z_{ik}} = -\mathbb{1}[k=c] + \frac{e^{z_{ik}}}{\sum_{j=1}^K e^{z_{ij}}} = \hat y_{ik}-y_{ik}\]</div>
+<p>第二部分正好就是softmax的形式；第一项首先分类讨论  <span class="arithmatex">\(\frac{\partial{z_{ic}}}{\partial{z_{ik}}}\)</span>，如果 <span class="arithmatex">\(c=k\)</span> 结果是1，如果不是则相当于常数求导，结果是0，写成指示函数的形式，然后one-hot性质 <span class="arithmatex">\(\mathbb{1}[k=c]=y_{ik}\)</span></p>
+<p>第二项，由</p>
+<div class="arithmatex">\[z_{ik}=\mathbf{x}_i\mathbf{w}_k+b_k\]</div>
+<div class="arithmatex">\[\frac{\partial z_{ik}}{\partial \mathbf{w}_k}=\mathbf{x}_i^T\]</div>
+<p>从而</p>
+<div class="arithmatex">\[\nabla_{\mathbf{w}_k} J_i = (\hat y_{ik}-y_{ik})\,\mathbf{x}_i^T\]</div>
+<p>对所有样本取平均，得到</p>
+<div class="arithmatex">\[\nabla_{\mathbf{w}_k} J = \frac{1}{n} \sum_{i=1}^n (\hat y_{ik} - y_{ik})\, \mathbf{x}_i^T\]</div>
+<p>同理，由 <span class="arithmatex">\(\frac{\partial z_{ik}}{\partial b_k}=1\)</span> 可得偏置的梯度：</p>
 <div class="arithmatex">\[\nabla_{b_k} J = \frac{1}{n} \sum_{i=1}^n (\hat y_{ik} - y_{ik})\]</div>
 <p>和二分类的形式完全一样</p>
 <h3 id="_5">矩阵形式<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <p>下面的内容改编自<a href="https://zhuanlan.zhihu.com/p/24709748">知乎-矩阵求导术</a>，非常值得一看；或者笔记[[矩阵微积分]]中也要大致摘要</p>
-<p><span class="arithmatex">\(J_i = -\boldsymbol{y}_i^T\log\text{softmax}(W^T\boldsymbol{x}_i)\)</span>，求 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}\)</span></p>
-<p>其中，令 <span class="arithmatex">\(\boldsymbol{x}_i=x_i^T\in\mathbb{R}^{d\times 1}\)</span>，<span class="arithmatex">\(\boldsymbol{y}_i=y_i^T\in\mathbb{R}^{K\times 1}\)</span>，它们分别是第 <span class="arithmatex">\(i\)</span> 个样本和标签的列向量；<span class="arithmatex">\(W\in\mathbb{R}^{d\times K}\)</span>，<span class="arithmatex">\(J_i\)</span> 是标量。这里 <span class="arithmatex">\(\text{softmax}(\boldsymbol{a}) = \frac{\exp(\boldsymbol{a})}{\boldsymbol{1}^T\exp(\boldsymbol{a})}\)</span>，其中 <span class="arithmatex">\(\exp(\boldsymbol{a})\)</span> 表示逐元素求指数，<span class="arithmatex">\(\boldsymbol{1}\)</span> 代表全1向量</p>
+<p><span class="arithmatex">\(J_i = -\boldsymbol{y}_i^T\log\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})\)</span>，求 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}\)</span></p>
+<p>其中，令 <span class="arithmatex">\(\boldsymbol{x}_i=x_i^T\in\mathbb{R}^{d\times 1}\)</span>，<span class="arithmatex">\(\boldsymbol{y}_i=y_i^T\in\mathbb{R}^{K\times 1}\)</span>，它们分别是第 <span class="arithmatex">\(i\)</span> 个样本和标签的列向量；<span class="arithmatex">\(W\in\mathbb{R}^{d\times K}\)</span>，<span class="arithmatex">\(\boldsymbol{b}=b^T\in\mathbb{R}^{K\times 1}\)</span> 是偏置列向量，<span class="arithmatex">\(J_i\)</span> 是标量。这里 <span class="arithmatex">\(\text{softmax}(\boldsymbol{a}) = \frac{\exp(\boldsymbol{a})}{\boldsymbol{1}^T\exp(\boldsymbol{a})}\)</span>，其中 <span class="arithmatex">\(\exp(\boldsymbol{a})\)</span> 表示逐元素求指数，<span class="arithmatex">\(\boldsymbol{1}\)</span> 代表全1向量</p>
 <p>代入softmax</p>
-<div class="arithmatex">\[J_i = -\boldsymbol{y}_i^T \left(\log (\exp(W^T\boldsymbol{x}_i))-\boldsymbol{1}\log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i))\right) = -\boldsymbol{y}_i^TW^T\boldsymbol{x}_i + \log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i))\]</div>
+<div class="arithmatex">\[J_i = -\boldsymbol{y}_i^T \left(\log (\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))-\boldsymbol{1}\log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))\right) = -\boldsymbol{y}_i^T(W^T\boldsymbol{x}_i+\boldsymbol{b}) + \log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))\]</div>
 <p>注意逐元素log满足等式 <span class="arithmatex">\(\log(\boldsymbol{u}/c) = \log(\boldsymbol{u}) - \boldsymbol{1}\log(c)\)</span>，以及 <span class="arithmatex">\(\boldsymbol{y}_i\)</span> 满足 <span class="arithmatex">\(\boldsymbol{y}_i^T \boldsymbol{1} = 1\)</span></p>
-<p>求微分</p>
-<div class="arithmatex">\[dJ_i =- \boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i)\odot(dW^T\boldsymbol{x}_i)\right)}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i)}\]</div>
-<p>再套上迹并做交换，注意可化简 <span class="arithmatex">\(\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i)\odot(dW^T\boldsymbol{x}_i)\right) = \exp(W^T\boldsymbol{x}_i)^TdW^T\boldsymbol{x}_i\)</span>，这是根据等式 <span class="arithmatex">\(\boldsymbol{1}^T (\boldsymbol{u}\odot \boldsymbol{v}) = \boldsymbol{u}^T \boldsymbol{v}\)</span></p>
-<div class="arithmatex">\[dJ_i = \text{tr}\left(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\exp(W^T\boldsymbol{x}_i)^TdW^T\boldsymbol{x}_i}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i)}\right) =\text{tr}(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\text{softmax}(W^T\boldsymbol{x}_i)^TdW^T\boldsymbol{x}_i) = \text{tr}(\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i)-\boldsymbol{y}_i)^TdW^T)\]</div>
-<p>所以 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}=\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i)-\boldsymbol{y}_i)^T = \boldsymbol{x}_i(\hat{\boldsymbol{y}}_i - \boldsymbol{y}_i)^T\)</span>，这一公式符合上面的逐元素推导</p>
-<h2 id="_6">扩展阅读<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>对 <span class="arithmatex">\(W\)</span> 求微分，并将 <span class="arithmatex">\(\boldsymbol{b}\)</span> 视为常量：</p>
+<div class="arithmatex">\[dJ_i =- \boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right)}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}\]</div>
+<p>再套上迹并做交换，注意可化简 <span class="arithmatex">\(\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right) = \exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i\)</span>，这是根据等式 <span class="arithmatex">\(\boldsymbol{1}^T (\boldsymbol{u}\odot \boldsymbol{v}) = \boldsymbol{u}^T \boldsymbol{v}\)</span></p>
+<div class="arithmatex">\[dJ_i = \text{tr}\left(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}\right) =\text{tr}(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i) = \text{tr}(\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^TdW^T)\]</div>
+<p>所以 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}=\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^T = \boldsymbol{x}_i(\hat{\boldsymbol{y}}_i - \boldsymbol{y}_i)^T\)</span>，这一公式符合上面的逐元素推导</p>
+<h2 id="_6">计算优化<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
+<p>前面为了推导梯度，已经对单样本损失做了一定的化简</p>
+<div class="arithmatex">\[J_i=-z_{ic}+\log\left(\sum_j e^{z_{ij}}\right)\]</div>
+<div class="arithmatex">\[\frac{\partial J_i}{\partial z_{ik}}=\hat y_{ik}-y_{ik}\]</div>
+<p>数学推导上用这个形式比较方便，但是实际中如果直接按这个公式计算，损失函数要计算 <span class="arithmatex">\(e^{z_{ij}}\)</span>，反向传播时的梯度还是需要softmax的概率值</p>
+<p>这存在数值稳定性上的问题，较大的 logits 可能使指数上溢，很小的概率可能下溢为0，再取对数就会得到 <span class="arithmatex">\(-\infty\)</span></p>
+<p>所以实际中会做这样的优化，对第 <span class="arithmatex">\(i\)</span> 个样本令 <span class="arithmatex">\(m_i=\max_k z_{ik}\)</span>，从每个 logit 中减去同一个常数 <span class="arithmatex">\(m_i\)</span> 不会改变 softmax 的结果，这称为softmax的平移不变性</p>
+<div class="arithmatex">\[\hat y_{ij}=\frac{e^{z_{ij}}}{\sum_{k=1}^K e^{z_{ik}}}=\frac{e^{z_{ij}-m_i}}{\sum_{k=1}^K e^{z_{ik}-m_i}}\]</div>
+<p>这样所有 <span class="arithmatex">\(z_{ij}-m_i\leq 0\)</span>，指数不会上溢。不过，较小的指数仍可能下溢为0，因此不应先显式计算概率 <span class="arithmatex">\(\hat y_{ic}\)</span> 再取对数，而应将 log-softmax 与交叉熵合并计算。若真实类别为 <span class="arithmatex">\(c\)</span>，则</p>
+<div class="arithmatex">\[\log(\hat y_{ic})=z_{ic}-m_i-\log\left(\sum_{j=1}^K e^{z_{ij}-m_i}\right)\]</div>
+<div class="arithmatex">\[J_i=-\log(\hat y_{ic})=-z_{ic}+m_i+\log\left(\sum_{j=1}^K e^{z_{ij}-m_i}\right)\]</div>
+<p>虽然求和中的极小指数仍可能下溢为0，但其中至少有一项为 <span class="arithmatex">\(e^0=1\)</span>，所以求和不会变成0，从而避免了对下溢为0取对数</p>
+<blockquote>
+<p>这就是 PyTorch 中不需要在模型最后添加 <code>nn.Softmax(dim=-1)</code> 的原因，PyTorch的 <code>nn.CrossEntropyLoss()</code> 需要直接代入 logits，用这个数值稳定的方式计算</p>
+</blockquote>
+<h2 id="_7">交叉熵与最大似然估计<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
+<p>TODO</p>
+<h2 id="_8">思考<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Q：逻辑回归为什么要加softmax？直接取logits最大的类别作为预测类别不就行了，映射到概率的意义是什么
+A：通过argmax确定类别可行，但是无法训练，因为结果是离散的</li>
+</ol>
+<h2 id="_9">扩展阅读<a class="headerlink" href="#_9" title="Permanent link">&para;</a></h2>
 <ol>
 <li><a href="https://zh-v2.d2l.ai/chapter_linear-networks/softmax-regression.html">动手学深度学习 softmax回归</a></li>
 <li>实际工程对softmax的优化：<a href="https://zh-v2.d2l.ai/chapter_linear-networks/softmax-regression-concise.html#subsec-softmax-implementation-revisited">动手学深度学习 softmax回归的简洁实现</a></li>
 </ol>
-<h2 id="_7">代码实现<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
-<p>有意思的是，最后收敛的准确率也还是80%左右，这说明在这个<strong>线性的</strong>3参数模型（单纯捕捉sex age Pclass）的极限基本就是如此了。无论是逻辑回归和线性回归，其实都在训练一个超平面 <span class="arithmatex">\(w^T x + b = 0\)</span> 把两类情况分开，所以差别不大</p>
-<p>不过下面的代码把循环写法改成向量写法，效率会高非常多</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="n">DEBUG</span> <span class="o">=</span> <span class="kc">True</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># PassengerId Survived Pclass Name Sex Age SibSp Parch Ticket Fare Cabin Embarked</span>
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="n">X_train</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"D:</span><span class="se">\\</span><span class="s2">dataset</span><span class="se">\\</span><span class="s2">titanic</span><span class="se">\\</span><span class="s2">train.csv"</span><span class="p">)</span>  <span class="c1"># 891 samples</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="n">X_test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"D:</span><span class="se">\\</span><span class="s2">dataset</span><span class="se">\\</span><span class="s2">titanic</span><span class="se">\\</span><span class="s2">test.csv"</span><span class="p">)</span>  <span class="c1"># 418 samples</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="n">y_test</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="s2">"D:</span><span class="se">\\</span><span class="s2">dataset</span><span class="se">\\</span><span class="s2">titanic</span><span class="se">\\</span><span class="s2">gender_submission.csv"</span><span class="p">)</span>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># 打算只对Pclass(int) Sex(str) Age(int)进行拟合，需要对Sex处理一下</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># female -&gt; -1, male -&gt; 1</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="n">X_train</span><span class="p">[</span><span class="s2">"Sex"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"female"</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">X_train</span><span class="p">[</span><span class="s2">"Sex"</span><span class="p">]]</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="n">X_test</span><span class="p">[</span><span class="s2">"Sex"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span><span class="o">-</span><span class="mi">1</span> <span class="k">if</span> <span class="n">s</span> <span class="o">==</span> <span class="s2">"female"</span> <span class="k">else</span> <span class="mi">1</span> <span class="k">for</span> <span class="n">s</span> <span class="ow">in</span> <span class="n">X_test</span><span class="p">[</span><span class="s2">"Sex"</span><span class="p">]]</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># Age有大约20%缺失项，做一下填充</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a><span class="c1"># 只对训练集进行fit，再对测试集根据得到的数据进行transform</span>
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="n">median</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">]</span><span class="o">.</span><span class="n">median</span><span class="p">()</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="n">X_train</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">]</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">median</span><span class="p">)</span>
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="n">X_test</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">]</span> <span class="o">=</span> <span class="n">X_test</span><span class="p">[</span><span class="s2">"Age"</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="n">median</span><span class="p">)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># 特征标准化</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="n">feature_cols</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Pclass"</span><span class="p">,</span> <span class="s2">"Sex"</span><span class="p">,</span> <span class="s2">"Age"</span><span class="p">]</span>
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="n">mean</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="n">std</span> <span class="o">=</span> <span class="n">X_train</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span><span class="o">.</span><span class="n">std</span><span class="p">()</span>
-<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="n">X_train</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">X_train</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">std</span>
-<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a><span class="n">X_test</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">X_test</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span> <span class="o">-</span> <span class="n">mean</span><span class="p">)</span> <span class="o">/</span> <span class="n">std</span>
-<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>
-<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a><span class="k">class</span><span class="w"> </span><span class="nc">LogisticRegression</span><span class="p">:</span>
-<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">n_epochs</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">20</span><span class="p">):</span>
-<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">=</span> <span class="n">learning_rate</span>
-<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">epochs</span> <span class="o">=</span> <span class="n">n_epochs</span>
-<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span> <span class="o">=</span> <span class="n">batch_size</span>
-<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="kc">None</span>
-<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">=</span> <span class="kc">None</span>
-<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">epoch_record</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">acc_record</span> <span class="o">=</span> <span class="p">[]</span>
-<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a>
-<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">predict</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">):</span>
-<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a><span class="w">        </span><span class="sd">"""X: (m, 3) batch matrix, returns output matrix (m,)"""</span>
-<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>        <span class="k">return</span> <span class="mi">1</span> <span class="o">/</span> <span class="p">(</span><span class="mi">1</span> <span class="o">+</span> <span class="n">np</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="o">-</span><span class="p">(</span><span class="n">X</span> <span class="o">@</span> <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">b</span><span class="p">)))</span>
+<h2 id="_10">代码实现<a class="headerlink" href="#_10" title="Permanent link">&para;</a></h2>
+<p>参考d2l的softmax-regression-scratch写的，不过loss一律返回avg而不是total；注意这里的softmax没有做改进，用的就是原始公式，CEloss传入的也是概率而不是logits</p>
+<p>如果用pytorch框架，写这个毫无难度，故略去</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="n">w</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">,</span> <span class="p">(</span><span class="mi">784</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="n">b</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="mi">10</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="k">def</span><span class="w"> </span><span class="nf">softmax</span><span class="p">(</span><span class="n">X</span><span class="p">):</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>    <span class="n">X</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">exp</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>    <span class="nb">sum</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">X</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdim</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># shape:(X.dim0,1)</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>    <span class="k">return</span> <span class="n">X</span> <span class="o">/</span> <span class="nb">sum</span>  <span class="c1"># 广播</span>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="k">def</span><span class="w"> </span><span class="nf">net</span><span class="p">(</span><span class="n">X</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="sd">    X: (batch_size,1,28,28) tensor</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="sd">    return y_pred: (batch_size,10)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="sd">    """</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>    <span class="n">X</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">reshape</span><span class="p">(</span><span class="o">-</span><span class="mi">1</span><span class="p">,</span> <span class="mi">784</span><span class="p">)</span>  <span class="c1"># (batch_size,784)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>    <span class="n">Z</span> <span class="o">=</span> <span class="n">X</span> <span class="o">@</span> <span class="n">w</span> <span class="o">+</span> <span class="n">b</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>    <span class="k">return</span> <span class="n">softmax</span><span class="p">(</span><span class="n">Z</span><span class="p">)</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a><span class="k">def</span><span class="w"> </span><span class="nf">CE_loss</span><span class="p">(</span><span class="n">y_pred</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a><span class="sd">    没有做优化，直接输入softmax之后的概率值，按照原始公式计算。</span>
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="sd">    约定criterion 返回 batch avg loss</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a><span class="sd">    y: (batch_size,)</span>
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="sd">    y_pred: (batch_size, 10)</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a><span class="sd">    return batch avg CE-loss, 0-dim tensor</span>
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="sd">    """</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>    <span class="n">n</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-0-29" name="__codelineno-0-29" href="#__codelineno-0-29"></a>    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">y_pred</span><span class="p">[</span><span class="nb">range</span><span class="p">(</span><span class="n">n</span><span class="p">),</span> <span class="n">y</span><span class="p">]</span>
+<a id="__codelineno-0-30" name="__codelineno-0-30" href="#__codelineno-0-30"></a>    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span>
+<a id="__codelineno-0-31" name="__codelineno-0-31" href="#__codelineno-0-31"></a>    <span class="k">return</span> <span class="o">-</span><span class="n">torch</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span> <span class="o">/</span> <span class="n">n</span>
+<a id="__codelineno-0-32" name="__codelineno-0-32" href="#__codelineno-0-32"></a>
+<a id="__codelineno-0-33" name="__codelineno-0-33" href="#__codelineno-0-33"></a>
+<a id="__codelineno-0-34" name="__codelineno-0-34" href="#__codelineno-0-34"></a><span class="k">def</span><span class="w"> </span><span class="nf">correct_num</span><span class="p">(</span><span class="n">y_pred</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">y</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">):</span>
+<a id="__codelineno-0-35" name="__codelineno-0-35" href="#__codelineno-0-35"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-36" name="__codelineno-0-36" href="#__codelineno-0-36"></a><span class="sd">    y: (batch_size, 1)</span>
+<a id="__codelineno-0-37" name="__codelineno-0-37" href="#__codelineno-0-37"></a><span class="sd">    y_pred: (batch_size, 10)</span>
+<a id="__codelineno-0-38" name="__codelineno-0-38" href="#__codelineno-0-38"></a><span class="sd">    return total correct num</span>
+<a id="__codelineno-0-39" name="__codelineno-0-39" href="#__codelineno-0-39"></a><span class="sd">    """</span>
+<a id="__codelineno-0-40" name="__codelineno-0-40" href="#__codelineno-0-40"></a>    <span class="n">y_pred</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">argmax</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="n">dim</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
+<a id="__codelineno-0-41" name="__codelineno-0-41" href="#__codelineno-0-41"></a>    <span class="k">return</span> <span class="p">((</span><span class="n">y</span> <span class="o">==</span> <span class="n">y_pred</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+<a id="__codelineno-0-42" name="__codelineno-0-42" href="#__codelineno-0-42"></a>
 <a id="__codelineno-0-43" name="__codelineno-0-43" href="#__codelineno-0-43"></a>
-<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">loss</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span><span class="p">):</span>
-<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">        </span><span class="sd">"""向量化交叉熵损失"""</span>
-<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>        <span class="n">y_pred</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">clip</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="mf">1e-15</span><span class="p">,</span> <span class="mi">1</span> <span class="o">-</span> <span class="mf">1e-15</span><span class="p">)</span> <span class="c1"># 防止log无意义</span>
-<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>        <span class="k">return</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">y</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span> <span class="o">+</span> <span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y</span><span class="p">)</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">log</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="n">y_pred</span><span class="p">))</span>
-<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>
-<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">fit</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_df</span><span class="p">):</span>
-<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>        <span class="c1"># 一次性提取 numpy 矩阵，后续全部向量化运算</span>
-<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">X_df</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="c1"># (n,3)</span>
-<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>        <span class="n">y</span> <span class="o">=</span> <span class="n">X_df</span><span class="p">[</span><span class="s2">"Survived"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span> <span class="c1"># (n,)</span>
-<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>        <span class="n">n</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>
-<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">zeros</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span> <span class="c1"># (3,)</span>
-<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">=</span> <span class="mf">0.0</span>
-<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a>
-<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a>        <span class="k">for</span> <span class="n">epoch</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">epochs</span><span class="p">):</span>
-<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a>            <span class="k">if</span> <span class="n">DEBUG</span> <span class="ow">and</span> <span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span> <span class="o">%</span> <span class="mi">10</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a>                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"In epochs </span><span class="si">{</span><span class="n">epoch</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a>
-<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">epoch_record</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">epoch</span> <span class="o">+</span> <span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>            <span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-44" name="__codelineno-0-44" href="#__codelineno-0-44"></a><span class="k">def</span><span class="w"> </span><span class="nf">evaluate_accuracy</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">data_iter</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">DataLoader</span><span class="p">):</span>  <span class="c1"># @save</span>
+<a id="__codelineno-0-45" name="__codelineno-0-45" href="#__codelineno-0-45"></a><span class="w">    </span><span class="sd">"""计算在指定数据集上模型的精度"""</span>
+<a id="__codelineno-0-46" name="__codelineno-0-46" href="#__codelineno-0-46"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-0-47" name="__codelineno-0-47" href="#__codelineno-0-47"></a>        <span class="n">net</span><span class="o">.</span><span class="n">eval</span><span class="p">()</span>  <span class="c1"># 将模型设置为评估模式</span>
+<a id="__codelineno-0-48" name="__codelineno-0-48" href="#__codelineno-0-48"></a>    <span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-49" name="__codelineno-0-49" href="#__codelineno-0-49"></a>    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-50" name="__codelineno-0-50" href="#__codelineno-0-50"></a>    <span class="k">with</span> <span class="n">torch</span><span class="o">.</span><span class="n">no_grad</span><span class="p">():</span>
+<a id="__codelineno-0-51" name="__codelineno-0-51" href="#__codelineno-0-51"></a>        <span class="k">for</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">data_iter</span><span class="p">:</span>
+<a id="__codelineno-0-52" name="__codelineno-0-52" href="#__codelineno-0-52"></a>            <span class="n">correct</span> <span class="o">+=</span> <span class="n">correct_num</span><span class="p">(</span><span class="n">net</span><span class="p">(</span><span class="n">X</span><span class="p">),</span> <span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-0-53" name="__codelineno-0-53" href="#__codelineno-0-53"></a>            <span class="n">total</span> <span class="o">+=</span> <span class="n">y</span><span class="o">.</span><span class="n">numel</span><span class="p">()</span>
+<a id="__codelineno-0-54" name="__codelineno-0-54" href="#__codelineno-0-54"></a>    <span class="k">return</span> <span class="n">correct</span> <span class="o">/</span> <span class="n">total</span>
+<a id="__codelineno-0-55" name="__codelineno-0-55" href="#__codelineno-0-55"></a>
+<a id="__codelineno-0-56" name="__codelineno-0-56" href="#__codelineno-0-56"></a>
+<a id="__codelineno-0-57" name="__codelineno-0-57" href="#__codelineno-0-57"></a><span class="k">def</span><span class="w"> </span><span class="nf">train_one_epoch</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">data_iter</span><span class="p">:</span> <span class="n">data</span><span class="o">.</span><span class="n">DataLoader</span><span class="p">,</span> <span class="n">criterion</span><span class="p">,</span> <span class="n">optimizer</span><span class="p">):</span>
+<a id="__codelineno-0-58" name="__codelineno-0-58" href="#__codelineno-0-58"></a><span class="w">    </span><span class="sd">"""</span>
+<a id="__codelineno-0-59" name="__codelineno-0-59" href="#__codelineno-0-59"></a><span class="sd">    约定 criterion 返回 batch avg loss</span>
+<a id="__codelineno-0-60" name="__codelineno-0-60" href="#__codelineno-0-60"></a><span class="sd">    return avg_loss, acc in this epoch</span>
+<a id="__codelineno-0-61" name="__codelineno-0-61" href="#__codelineno-0-61"></a><span class="sd">    """</span>
+<a id="__codelineno-0-62" name="__codelineno-0-62" href="#__codelineno-0-62"></a>    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">net</span><span class="p">,</span> <span class="n">torch</span><span class="o">.</span><span class="n">nn</span><span class="o">.</span><span class="n">Module</span><span class="p">):</span>
+<a id="__codelineno-0-63" name="__codelineno-0-63" href="#__codelineno-0-63"></a>        <span class="n">net</span><span class="o">.</span><span class="n">train</span><span class="p">()</span>
 <a id="__codelineno-0-64" name="__codelineno-0-64" href="#__codelineno-0-64"></a>
-<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>            <span class="k">for</span> <span class="n">start</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="n">n</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">):</span>
-<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>                <span class="n">end</span> <span class="o">=</span> <span class="nb">min</span><span class="p">(</span><span class="n">start</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">batch_size</span><span class="p">,</span> <span class="n">n</span><span class="p">)</span>
-<a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>                <span class="n">X_batch</span> <span class="o">=</span> <span class="n">X</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="c1"># (m,3)</span>
-<a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>                <span class="n">y_batch</span> <span class="o">=</span> <span class="n">y</span><span class="p">[</span><span class="n">start</span><span class="p">:</span><span class="n">end</span><span class="p">]</span> <span class="c1"># (m,1)</span>
-<a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>                <span class="n">m</span> <span class="o">=</span> <span class="n">end</span> <span class="o">-</span> <span class="n">start</span>  <span class="c1"># 当前 batch 的样本数</span>
-<a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>
-<a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>                <span class="c1"># 向量化前向 + 准确率统计</span>
-<a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>                <span class="n">y_pred</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X_batch</span><span class="p">)</span> <span class="c1"># (m,)</span>
-<a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>                <span class="n">correct</span> <span class="o">+=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span> <span class="o">==</span> <span class="n">y_batch</span><span class="p">)</span> <span class="c1"># batch中正确的总量</span>
-<a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a>
-<a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a>                <span class="c1"># 向量化梯度 + 更新</span>
-<a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>                <span class="n">error</span> <span class="o">=</span> <span class="n">y_pred</span> <span class="o">-</span> <span class="n">y_batch</span> <span class="c1"># (m,)</span>
-<a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a>                <span class="bp">self</span><span class="o">.</span><span class="n">w</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">*</span> <span class="p">(</span><span class="n">X_batch</span><span class="o">.</span><span class="n">T</span> <span class="o">@</span> <span class="n">error</span><span class="p">)</span> <span class="o">/</span> <span class="n">m</span> <span class="c1"># 括号内是(3,)对应w的shape</span>
-<a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a>                <span class="bp">self</span><span class="o">.</span><span class="n">b</span> <span class="o">-=</span> <span class="bp">self</span><span class="o">.</span><span class="n">lr</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">error</span><span class="p">)</span> <span class="c1"># batch中error向量的均值，就是求和再平均</span>
-<a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>
-<a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>            <span class="bp">self</span><span class="o">.</span><span class="n">acc_record</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">correct</span> <span class="o">/</span> <span class="n">n</span><span class="p">)</span>
-<a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a>
-<a id="__codelineno-0-82" name="__codelineno-0-82" href="#__codelineno-0-82"></a>    <span class="k">def</span><span class="w"> </span><span class="nf">test</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">X_df</span><span class="p">,</span> <span class="n">y_df</span><span class="p">):</span>
-<a id="__codelineno-0-83" name="__codelineno-0-83" href="#__codelineno-0-83"></a><span class="w">        </span><span class="sd">'''X_df: test set, return a acc rate'''</span>
-<a id="__codelineno-0-84" name="__codelineno-0-84" href="#__codelineno-0-84"></a>        <span class="n">X</span> <span class="o">=</span> <span class="n">X_df</span><span class="p">[</span><span class="n">feature_cols</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-<a id="__codelineno-0-85" name="__codelineno-0-85" href="#__codelineno-0-85"></a>        <span class="n">y</span> <span class="o">=</span> <span class="n">y_df</span><span class="p">[</span><span class="s2">"Survived"</span><span class="p">]</span><span class="o">.</span><span class="n">values</span>
-<a id="__codelineno-0-86" name="__codelineno-0-86" href="#__codelineno-0-86"></a>        <span class="n">n</span> <span class="o">=</span> <span class="n">X</span><span class="o">.</span><span class="n">shape</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-<a id="__codelineno-0-87" name="__codelineno-0-87" href="#__codelineno-0-87"></a>
-<a id="__codelineno-0-88" name="__codelineno-0-88" href="#__codelineno-0-88"></a>        <span class="n">y_pred</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
-<a id="__codelineno-0-89" name="__codelineno-0-89" href="#__codelineno-0-89"></a>        <span class="n">correct</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">y_pred</span><span class="p">)</span> <span class="o">==</span> <span class="n">y</span><span class="p">)</span>
-<a id="__codelineno-0-90" name="__codelineno-0-90" href="#__codelineno-0-90"></a>        <span class="k">return</span> <span class="n">correct</span> <span class="o">/</span> <span class="n">n</span>
-<a id="__codelineno-0-91" name="__codelineno-0-91" href="#__codelineno-0-91"></a>
-<a id="__codelineno-0-92" name="__codelineno-0-92" href="#__codelineno-0-92"></a>
-<a id="__codelineno-0-93" name="__codelineno-0-93" href="#__codelineno-0-93"></a><span class="n">model</span> <span class="o">=</span> <span class="n">LogisticRegression</span><span class="p">(</span><span class="n">learning_rate</span><span class="o">=</span><span class="mf">0.005</span><span class="p">,</span> <span class="n">n_epochs</span><span class="o">=</span><span class="mi">300</span><span class="p">,</span> <span class="n">batch_size</span><span class="o">=</span><span class="mi">64</span><span class="p">)</span>
-<a id="__codelineno-0-94" name="__codelineno-0-94" href="#__codelineno-0-94"></a><span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">X_train</span><span class="p">)</span>
-<a id="__codelineno-0-95" name="__codelineno-0-95" href="#__codelineno-0-95"></a><span class="n">plt</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">epoch_record</span><span class="p">,</span> <span class="n">model</span><span class="o">.</span><span class="n">acc_record</span><span class="p">)</span>
-<a id="__codelineno-0-96" name="__codelineno-0-96" href="#__codelineno-0-96"></a><span class="n">plt</span><span class="o">.</span><span class="n">title</span><span class="p">(</span><span class="s2">"Acc curve"</span><span class="p">)</span>
-<a id="__codelineno-0-97" name="__codelineno-0-97" href="#__codelineno-0-97"></a><span class="n">plt</span><span class="o">.</span><span class="n">xlabel</span><span class="p">(</span><span class="s2">"Epochs"</span><span class="p">)</span>
-<a id="__codelineno-0-98" name="__codelineno-0-98" href="#__codelineno-0-98"></a><span class="n">plt</span><span class="o">.</span><span class="n">ylabel</span><span class="p">(</span><span class="s2">"Acc rate"</span><span class="p">)</span>
-<a id="__codelineno-0-99" name="__codelineno-0-99" href="#__codelineno-0-99"></a><span class="n">plt</span><span class="o">.</span><span class="n">show</span><span class="p">()</span>
+<a id="__codelineno-0-65" name="__codelineno-0-65" href="#__codelineno-0-65"></a>    <span class="n">correct</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-66" name="__codelineno-0-66" href="#__codelineno-0-66"></a>    <span class="n">total</span> <span class="o">=</span> <span class="mi">0</span>
+<a id="__codelineno-0-67" name="__codelineno-0-67" href="#__codelineno-0-67"></a>    <span class="n">total_loss</span> <span class="o">=</span> <span class="mf">0.0</span>
+<a id="__codelineno-0-68" name="__codelineno-0-68" href="#__codelineno-0-68"></a>    <span class="k">for</span> <span class="n">X</span><span class="p">,</span> <span class="n">y</span> <span class="ow">in</span> <span class="n">data_iter</span><span class="p">:</span>
+<a id="__codelineno-0-69" name="__codelineno-0-69" href="#__codelineno-0-69"></a>        <span class="n">y_pred</span> <span class="o">=</span> <span class="n">net</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-0-70" name="__codelineno-0-70" href="#__codelineno-0-70"></a>        <span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-0-71" name="__codelineno-0-71" href="#__codelineno-0-71"></a>
+<a id="__codelineno-0-72" name="__codelineno-0-72" href="#__codelineno-0-72"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">zero_grad</span><span class="p">()</span>
+<a id="__codelineno-0-73" name="__codelineno-0-73" href="#__codelineno-0-73"></a>        <span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
+<a id="__codelineno-0-74" name="__codelineno-0-74" href="#__codelineno-0-74"></a>        <span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
+<a id="__codelineno-0-75" name="__codelineno-0-75" href="#__codelineno-0-75"></a>
+<a id="__codelineno-0-76" name="__codelineno-0-76" href="#__codelineno-0-76"></a>        <span class="n">correct</span> <span class="o">+=</span> <span class="n">correct_num</span><span class="p">(</span><span class="n">y_pred</span><span class="p">,</span> <span class="n">y</span><span class="p">)</span>
+<a id="__codelineno-0-77" name="__codelineno-0-77" href="#__codelineno-0-77"></a>        <span class="n">total</span> <span class="o">+=</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-0-78" name="__codelineno-0-78" href="#__codelineno-0-78"></a>        <span class="c1"># loss 是平均值，乘回 len(X) 才是这个 batch 的 loss 总和；</span>
+<a id="__codelineno-0-79" name="__codelineno-0-79" href="#__codelineno-0-79"></a>        <span class="c1"># 最后统一除 total，得到整个 epoch 按样本数加权的平均 loss</span>
+<a id="__codelineno-0-80" name="__codelineno-0-80" href="#__codelineno-0-80"></a>        <span class="n">total_loss</span> <span class="o">+=</span> <span class="n">loss</span><span class="o">.</span><span class="n">item</span><span class="p">()</span> <span class="o">*</span> <span class="nb">len</span><span class="p">(</span><span class="n">X</span><span class="p">)</span>
+<a id="__codelineno-0-81" name="__codelineno-0-81" href="#__codelineno-0-81"></a>    <span class="k">return</span> <span class="n">total_loss</span> <span class="o">/</span> <span class="n">total</span><span class="p">,</span> <span class="n">correct</span> <span class="o">/</span> <span class="n">total</span>
 </code></pre></div>
 
 
@@ -4081,7 +4117,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年10月19日 13:51:53 UTC">2026年10月19日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月4日 09:22:36 UTC">2026年12月4日</span>
   </span>
 
     
