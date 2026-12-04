@@ -17,6 +17,10 @@ pandas可以在numpy数组的基础之上，提供标签数据，类似从列表
 pandas中标签values、行标签index、列标签columns都是通过numpy数组储存的
 使用`.values` `.index` `.columns`获取标签和索引，类型都是np数组
 
+pandas -> numpy -> torch.tensor
+用切片划分input-X和output-y
+记得指定`dtype=float32`，否则numpy默认是64位，tensor运算会报错
+
 ## 创建
 
 ### 一维对象
@@ -140,14 +144,30 @@ np.sum(arr) -> sr.sum()
 注意返回的是一个副本，要`X = X["Age"].fillna(X["Age"].median)`
 也可以不指定val，添加参数`method="ffill"`/`"bfill"`用前/后一个值填充
 
+把string的类别缺失值转换为one-hot编码
+```py
+#    NumRooms Alley
+# 0       3.0  Pave
+# 1       2.0   NaN
+# 2       4.0   NaN
+# 3       3.0   NaN
+inputs = pd.get_dummies(inputs, dummy_na=True)
+#    NumRooms  Alley_Pave  Alley_nan
+# 0       3.0        True      False
+# 1       2.0       False       True
+# 2       4.0       False       True
+# 3       3.0       False       True
+```
+这里的`dummy_na=True`意思是把NaN缺失值单独设置一个特征列
+
 ## 读写CSV
 
 1. excel表格（必须有行列索引）导出为csv
 2. 使用`df = pd.read_csv('filename.csv', index_col = 0)`读入文件
 
-这里的index_col是要不要自动补充一个编号列，如果数据集中已经有了编号的列，就传入0
+这里的index_col是要不要自动补充一个index编号列，如果数据集中已经有了编号的列，就传入0
 
-`df.to_csv('filename.csv')`
+把df数据导出为csv文件 `df.to_csv('filename.csv')`
 
 ## 简单数据分析
 

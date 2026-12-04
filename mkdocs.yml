@@ -82,7 +82,6 @@ nav:
       - 激活函数: AI/deep_learning_basic/activation_func.md
       - 优化器 SGD: AI/deep_learning_basic/optimizer1.md
       - 优化器 自适应: AI/deep_learning_basic/optimizer2.md
-      - 损失函数: AI/deep_learning_basic/loss_func.md
       - 学习率调度器: AI/deep_learning_basic/lr_scheduler.md
       - 参数初始化: AI/deep_learning_basic/paras_init.md
       - 归一化: AI/deep_learning_basic/normalization.md

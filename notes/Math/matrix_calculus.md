@@ -10,7 +10,7 @@ tags: [数学, 线性代数, 矩阵分析, 微积分, AI]
 
 读作nabla/del，又称哈密顿算子
 
-首先区分两种函数，**数量值函数和向量值函数**，分别把由单个或多个自变量构成的输入向量
+首先区分两种函数，**数量值函数 $f$ 和向量值函数 $\vec f$**，分别把由单个或多个自变量构成的输入向量
 
 $$\vec x = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} \in \R^n$$
 
@@ -20,7 +20,7 @@ $$f : \R^n \rightarrow \R$$
 
 $$\vec f : \R^n \rightarrow \R^m$$
 
-然后定义nabla算子（函数到函数的映射）
+然后定义nabla算子（函数到函数的映射），形式上看，这是一个向量
 
 $$\nabla = [\frac{\partial}{\partial x_1} , \frac{\partial}{\partial x_2} , \dots , \frac{\partial}{\partial x_n}]^T$$
 
@@ -146,7 +146,7 @@ $$df = \text{tr}\left(\frac{\partial f}{\partial Y}^T dY\right) = \text{tr}\left
 
 尽管可以自己写出微分求导，但是还是需要记忆
 
-- $\nabla_x Ax = A^T$
+- $\nabla_x Ax = A^T$两边转置得
 - $\nabla_x x^T A = A$
 - $\nabla_x x^T A x = (A + A^T)x$
 - $\nabla_x ||x||^2 = \nabla_x x^T x = 2x$

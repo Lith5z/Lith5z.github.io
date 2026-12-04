@@ -8,7 +8,7 @@ tags: [编程, 深度学习, AI]
 
 import torch
 
-可以参阅[torch doc](https://docs.pytorch.org/docs/2.13/nn.html)
+可以参阅[torch doc](https://docs.pytorch.org/docs/2.15/nn.html)
 
 ## tensor张量
 
@@ -16,29 +16,12 @@ import torch
 
 tensor类包装了梯度等训练需要的信息，和np数组的使用基本一致
 
-`.shape` `.dtype` `.device`
-
-`.item()` 转为标量
-
-### grad
+`.item()` 把单元素的tensor转为标量；`.numel()` 统计张量中的元素总数
 
 创建时的参数`.requires_grad`
 bool，决定pytorch是否要对这个张量构建运算图，从而自动微分
 
-`.backward()`只能对标量函数使用，虽然向量对向量的导数数学上的存在的
-
-grad默认会自动累积
-
-### 创建
-
-```py
-tensor1 = torch.tensor([[1, 2, 3],
-                        [4, 5, 6]])
-```
-
-`torch.zeros()` `torch.ones()` `torch.randn` 传入shape创建
-
-带有`_like`后缀的版本可以创建同样shape的
+`.backward()`只能对标量函数使用，注意grad默认会自动累积
 
 ### 变形
 
@@ -69,6 +52,14 @@ x.flatten(1)  # 从第1维开始展平
 这两个都是原地操作
 
 ## Dataset
+
+`from torch.utils.data import TensorDataset`
+
+传入tensor，要求第一个维度相同，会按照第一个维度对数据进行索引
+
+`data.TensorDataset()`，可以传入多个tensor作为数据，比如传入整个X,y数据集
+
+### 自建数据集
 
 `from torch.utils.data import Dataset`
 
@@ -177,9 +168,9 @@ tensor1 = trans(img)
 
 `from torch.utils.data import DataLoader`
 
-用于从数据集中加载每一个batch所需要的数据，常用参数：
+用于从数据集中加载每一个batch所需要的数据，返回一个X,y batch
 
-- `dataset` 传入Dataset类的实例，需要是tensor
+- `dataset` 传入Dataset类的实例
 - `batch_size`
 - `shuffle` bool，每个epoch是否要打乱batch的选定
 - `num_workers` 所用进程数量，默认为0
@@ -193,8 +184,7 @@ test_dataset = datasets.CIFAR10("D:\\dataset",
                                 download=False)
 loader = DataLoader(test_dataset,batch_size=4,shuffle=True)
 
-for data in loader:
-    imgs,labels = data
+for imgs,labels in loader:
     # batch_size是4，一次加载4个样本
     print(imgs.shape) # torch.Size([4, 3, 32, 32]) 4个图片，CHW
     print(labels) # tensor([5, 3, 2, 2]) 四个图片的label
@@ -251,7 +241,7 @@ if __name__ == "__main__":
 - `__init__` 在这里写好每一层是什么变换，之后在forward里调用
 - `forward(self,x)` 如何对一个batch的数据进行前向传播
 
-forward方法是对`()`的重载，之后可以直接写`output = model(input)`
+，之后训练部分直接写`output = model(input)`
 
 实例化的模型可以直接print，查看模型的结构
 
@@ -307,24 +297,7 @@ for layer in model.model:
 
 权重使用`init.kaiming_uniform_(self.weight, a=math.sqrt(5))`，计算之后实际上就是在 Uniform(-1/√fan_in, 1/√fan_in) 分布中采样
 
-具体代码见[pytorch源码linear.py](https://github.com/pytorch/pytorch/blob/main/torch/nn/modules/linear.py)
-
-```py
-def reset_parameters(self) -> None:
-    """
-    Resets parameters based on their initialization used in ``__init__``.
-    """
-    # Setting a=sqrt(5) in kaiming_uniform is the same as initializing with
-    # uniform(-1/sqrt(in_features), 1/sqrt(in_features)). For details, see
-    # https://github.com/pytorch/pytorch/issues/57109
-    init.kaiming_uniform_(self.weight, a=math.sqrt(5))
-    if self.bias is not None:
-        fan_in, _ = init._calculate_fan_in_and_fan_out(self.weight)
-        bound = 1 / math.sqrt(fan_in) if fan_in > 0 else 0
-        init.uniform_(self.bias, -bound, bound)
-```
-
-> 这可能不是标准的Kaiming初始化。如果是ReLU激活函数，这里的分布应该再乘增益 根号2，而pytorch默认没有，导致`nn.Linear`默认初始化的权重标准差只有针对ReLU的标准Kaiming初始化的40%左右。浅层网络的影响不大，对于**深层网络，需要自行设置正确的gain数值**。
+如果是ReLU激活函数，这里的分布应该再乘增益 根号2，而pytorch默认没有，导致`nn.Linear`默认初始化的权重标准差只有针对ReLU的标准Kaiming初始化的40%左右。浅层网络的影响不大，对于**深层网络，需要自行设置正确的gain数值**。
 
 ### 手动初始化
 
@@ -391,8 +364,6 @@ class EasyMLP(nn.Module):
 对于**SELU激活函数**有个“自归一化”的特性，只要保证输入权重的方差等于`1 / fan_in`，网络输出自动保持均值为0、方差为1。这就要求gain为1，但是pytorch给SELU默认的gain是3/4，目的是“牺牲归一化效果，以换取矩形层中更稳定的梯度流”
 
 所以如果需要复刻SELU论文中的效果，请自行传入`nonlinearity='linear'`让gain为1
-
-另外，Kaiming初始化的fan_in和fan_out默认**矩阵的转置**乘法，即x @ w.T。如果自己实现线性层需要注意，使用`nn.Linear`无所谓这个
 
 ### 损失函数&反向传播
 

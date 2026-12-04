@@ -10,13 +10,47 @@ tags: [编程]
 
 来自于[爆肝杰哥 Python基础](https://www.bilibili.com/video/BV1K14y1c75e)
 
-使用`print(dir())`和`help()`，来解决没见过的函数/类
-~~有了AI真的还有人会用吗~~
+使用`help()`，来解决没见过的函数/类
+
+## 经验
+
+类的对照
+
+| C++ | Python |
+| --- | --- |
+| 构造函数 | `__init__()` |
+| `operator()` | `__call__()` |
+| `operator[]` | `__getitem__()`；赋值时还可实现 `__setitem__()` |
+| `size()` | `len(obj)` / `__len__()` |
+| `begin()` / `end()` | `iter(obj)` / `__iter__()`；迭代结束时抛出 `StopIteration` |
+| 非虚入口 + 虚实现（NVI） | `__call__()` + `forward()`（例如 PyTorch 的 `nn.Module`） |
+
+类型问题
+
+```py
+class Solution:
+    def __init__(self,N,K):
+        self.N = N
+        self.K = K
+        self.start_state = (N, N, 0)
+
+    def getStartState(self):
+        return self.start_state
+
+    def isGoalState(self, state):
+        return state == (0,0,1)
+
+    def getSuccessors(self, state):
+        return get_successors(state, self.N, self.K)
+    
+def DFS(problem: Solution):
+    #这样子就打problem就可以按Tab补全
+```
 
 ## 基本变量类型
 
 str int float bool
-所有的基本变量可以通过`str(123)`这样的写法进行类型转换
+可以用`str(123)`进行类型转换（对于`torch.tensor`也适用）
 转换成bool为`False`的条件是数字为0，或者其他类型为空
 
 另外还有`None`，表示"空"（类似c/cpp的`NULL`/`nullptr`），判断用`is None`
@@ -92,7 +126,7 @@ set tuple dict list
 
 可以使用下标访问，另外python的下标支持负数
 
-`+`被重载为添加元素，`*`是复制自己添加到结尾
+`+`被重载为添加元素，`*`是复制自己添加到结尾，而不是类似numpy向量的计算
 
 **切片**
 `b = a[start : end : step]`
@@ -146,7 +180,7 @@ s = {x**2 for x in a}        # {1, 4, 9, 16} - 集合推导（自动去重）
 'e' not in "hello"        # False
 ```
 
-**`any()` / `all()`**：检查可迭代对象中是否有任意/全部元素为True
+**`any()` / `all()`**：即全部取或/全部取且，检查可迭代对象中是否有任意/全部元素为True
 ```py
 any([True, False, False])   # True
 all([True, True, True])     # True
@@ -290,15 +324,9 @@ class Dog(Animal):  #继承
         return f"{self.name} fetches"
 ```
 
-## 导入模块
-
-```py
-import numpy               # 导入整个模块，用 numpy.array()
-import numpy as np         # 起别名（ML/DL中最常见），用np.array()
-from numpy import array    # 只导入特定函数，直接 array()
-```
-
 ## with 文件读写
+
+连接string为路径名的时候用`os.path.join()`
 
 ```py
 # 自动管理资源释放，无需手动close
@@ -310,6 +338,19 @@ with open("data.txt", "r") as f:   # r读 w写 a追加
 with open("train.txt", "r", encoding="utf-8") as f:
     for line in f:
         process(line.strip())
+```
+
+写
+
+```py
+os.makedirs(os.path.join('..', 'data'), exist_ok=True)
+data_file = os.path.join('..', 'data', 'house_tiny.csv')
+with open(data_file, 'w') as f:
+    f.write('NumRooms,Alley,Price\n')  # 列名
+    f.write('NA,Pave,127500\n')  # 每行表示一个数据样本
+    f.write('2,NA,106000\n')
+    f.write('4,NA,178100\n')
+    f.write('NA,NA,140000\n')
 ```
 
 ## main
@@ -326,24 +367,3 @@ if __name__ == '__main__':
     print(add(3, 5))  # 测试代码
 ```
 
-## 实践相关
-传入参数，如果是自定义类型，自行声明参数才有自动补全：
-```py
-class Solution:
-    def __init__(self,N,K):
-        self.N = N
-        self.K = K
-        self.start_state = (N, N, 0)
-
-    def getStartState(self):
-        return self.start_state
-
-    def isGoalState(self, state):
-        return state == (0,0,1)
-
-    def getSuccessors(self, state):
-        return get_successors(state, self.N, self.K)
-    
-def DFS(problem: Solution):
-    #这样子就打problem就可以按Tab补全
-```
