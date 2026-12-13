@@ -6,50 +6,34 @@ tags: [AI, DL, MLP]
 
 # 多层感知器 MLP
 
-训练一个感知器，就是在所有参数构成的空间中训练一个超平面。如果添加多层，依旧是线性变换的组合，结果还是一个线性变换
+单层神经网络的线性是一个很强的假设。在多层神经网络里，会通过数据同时学习对特征的表征和利用特征的分类器（把网络视作输出层-分类器，和其他部分-特征提取器）
 
-为了添加非线性，需要在感知器的输出添加一个非线性的[[激活函数]]，最早期的激活函数是阶跃函数：
+<figure>
+  <img src="/assets/images/deep_learning_basic/MLP_pic.webp" alt="mlp" />
+</figure>
 
-$$\text{step}(x) = \begin{cases}1, & x \geq 0 \\ 0, & x \lt 0 \end{cases}$$
+上面是一个2层的MLP（输入层不做计算所以不计入）
 
-添加激活函数，在输入层、输出层之外添加隐藏层，这样就成为了多层感知器MLP
+根据万能逼近定理，一个含有足够多神经元的单隐藏层MLP，可以以任意精度逼近任意连续函数。但事实上，通过使用更深（而不是更广）的网络，我们可以更容易地逼近许多函数
+粗略的说，层之间的复合使得函数起到了相乘的效果，而宽度扩大是线性的，比如一层网络的函数是
 
-根据万能逼近定理，一个含有足够多神经元的单隐藏层MLP，可以以任意精度逼近任意连续函数
+$$h(x) = 2\text{relu}(x) - 4\text{relu}(x-\frac{1}{2}) + 2\text{relu}(x-1)$$
+
+这个函数的图像是一个折线，依次连接(0,0) (0.5,1) (1,0)，其他取值都为0；复合n次，折线数量变成了2^(n-1)。但是如果单纯扩大神经元的数量，n个神经元只能给出n+1个折线
+
+TODO 说清楚
 
 ## 输出
 
-下面是[[3B1B 多层感知器]]的内容
+下面一律使用矩阵的写法，不再用逐元素写法
 
-$$ a^{(1)}_{0} = \sigma(w_{0,0}a^{(0)}_{0}+w_{0,1}a^{(0)}_{1}+\cdots+w_{0,n}a^{(0)}_{n}+b_0) $$
+对于数据 $\mathbf{X} \in \mathbf{R}^{n\times d}$，假设一个两层（神经元个数n->h->k）的MLP，则隐藏层权重是 $\mathbf{W}^{(1)} \in \mathbf{R}^{d\times h}, \mathbf{W}^{(2)} \in \mathbf{R}^{h\times k}$，偏置是 $\mathbf{b}^{(1)} \in \mathbf{R}^{1\times h},\mathbf{b}^{(2)} \in \mathbf{R}^{1\times k}$
 
-这里 $a^{(1)}_{0}$ 的上标下标代表第1层的第0个神经元。$w_{0,0}$ 的第一个0代表与下层第0个神经元连线，第二个0代表与上一层的第0个神经元连线。
+$$\mathbf{H} = \sigma(\mathbf{X}\mathbf{W}^{(1)} + \mathbf{b}^{(1)})$$
 
-这是对某一个神经元的写法，对于一整层，写成矩阵乘法的形式
+$$\mathbf{O} = \mathbf{H}\mathbf{W}^{(2)} + \mathbf{b}^{(2)}$$
 
-$$\begin{pmatrix} w_{0,0} & w_{0,1} & \cdots & w_{0,n} \\ w_{1,0} & w_{1,1} & \cdots & w_{1,n} \\ \vdots & \vdots & \ddots & \vdots \\ w_{k,0} & w_{k,1} & \cdots & w_{k,n} \end{pmatrix} \begin{pmatrix} a^{(0)}_{0} \\ a^{(0)}_{1} \\ \vdots \\ a^{(0)}_{n} \end{pmatrix} + \begin{pmatrix} b_0 \\ b_1 \\ \cdots \\ b_k \end{pmatrix} \xrightarrow{\sigma(x)} \begin{pmatrix} a^{(1)}_{0} \\ a^{(1)}_{1} \\ \vdots \\ a^{(1)}_{k} \end{pmatrix}$$
-
-或
-
-$$\vec{a}^{(1)} = \sigma(\mathbf{W}\vec{a}^{(0)}+\vec{b})$$
-
-左边矩阵的每一行都代表右侧输出神经元的所有权重，整个矩阵代表第0层的权重
-第0层有n个神经元，而第1层有k个
-
-<figure>
-  <img src="/assets/images/deep_learning/matrixForm_pic.webp" alt="example1" />
-</figure>
-
-<figure>
-  <img src="/assets/images/deep_learning/total_pic.webp" alt="example2" />
-</figure>
-
-## 激活函数
-
-可见[[激活函数]]
-
-## 参数更新
-
-可见[[优化器-梯度下降]]
+其中的 $\mathbf{H} \in \mathbf{R}^{n\times h}$，$\sigma$ 是[[激活函数]]。结合矩阵的维度映射作用和偏置的广播来理解
 
 ## 历史
 

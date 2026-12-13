@@ -22,32 +22,32 @@ tags: [ML, 逻辑回归, AI]
 
 对于其中的一个类别来说，就相当于线性回归，原始输出 $z$ 的范围是任意的，称为logits；要将得到分类的概率，我们必须保证输出非负的且总和为1，这就需要把原始输出 $z$ 映射到概率的区间 $[0,1]$ 上，这一步使用softmax
 
-对于**一条样本** $x\in\mathbb{R}^{1\times d}$，多分类逻辑回归先计算所有类别的 logits
+对于**一条样本** $\mathbf{x}\in\mathbb{R}^{1\times d}$，多分类逻辑回归先计算所有类别的 logits
 
-$$z=xW+b$$
+$$\mathbf{z}=\mathbf{x}\mathbf{W}+\mathbf{b}$$
 
-- 权重矩阵 $W\in\mathbb{R}^{d\times K}$（理解为从特征到类别的线性变换）
-- 每个输出神经元都有自己的偏置，故**偏置是向量** $b\in\mathbb{R}^{1\times K}$
-- 因此 $z\in\mathbb{R}^{1\times K}$，第 $k$ 个元素 $z_k$ 就是第 $k$ 类的 logit
+- 权重矩阵 $\mathbf{W}\in\mathbb{R}^{d\times K}$（理解为从特征到类别的线性变换）
+- 每个输出神经元都有自己的偏置，故**偏置是向量** $\mathbf{b}\in\mathbb{R}^{1\times K}$
+- 因此 $\mathbf{z}\in\mathbb{R}^{1\times K}$，第 $k$ 个元素 $z_k$ 就是第 $k$ 类的 logit
 
 经过 softmax 后，第 $k$ 类的概率为
 
 $$\hat y_k=\frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}$$
 
-如果写成矩阵形式，那么**一个 batch** 组成的样本 $X \in \mathbb{R}^{n \times d}$
+如果写成矩阵形式，那么**一个 batch** 组成的样本 $\mathbf{X} \in \mathbb{R}^{n \times d}$
 
-$$Z = XW + b$$
+$$\mathbf{Z} = \mathbf{X}\mathbf{W} + \mathbf{b}$$
 
-$$\hat Y = \text{softmax}(Z)$$
+$$\hat{\mathbf{Y}} = \text{softmax}(\mathbf{Z})$$
 
-- 因为 $XW \in \mathbb{R}^{n \times K}$，这里会在维度0上对 $b$ 进行广播
-- $\hat Y \in \mathbb{R}^{n \times K}$，每一行是一条样本的各个类别的概率，故 softmax 是逐行进行计算的
+- 因为 $\mathbf{X}\mathbf{W} \in \mathbb{R}^{n \times K}$，这里会在维度0上对 $\mathbf{b}$ 进行广播
+- $\hat{\mathbf{Y}} \in \mathbb{R}^{n \times K}$，每一行是一条样本的各个类别的概率，故 softmax 是逐行进行计算的
 
 ## 损失
 
 逻辑回归中使用的是交叉熵损失/CrossEntropyLoss
 
-设第 $i$ 个样本的真实标签为 one-hot 向量 $y_i$，模型输出的概率向量为 $\hat{y}_i$，则该样本的损失为
+设第 $i$ 个样本的真实标签为 one-hot 向量 $\mathbf{y}_i$，模型输出的概率向量为 $\hat{\mathbf{y}}_i$，则该样本的损失为
 
 $$J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})$$
 
@@ -76,11 +76,11 @@ $$J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})$$
 
 $$J_i=-\log(\hat y_{ic})$$
 
-然后 $\hat{y_{ic}}$ 代入softmax，得到最后的表达式，这时候就没有y项了
+然后 $\hat{y_{ic}}$ 代入softmax，得到**最后的表达式**（该式在后面的计算优化、最大似然估计部分会反复出现），这时候就没有y项了
 
 $$J_i =-\log\left( \frac{e^{z_{ic}}} {\sum_{j=1}^K e^{z_{ij}}} \right) =-z_{ic}+\log\left(\sum_{j=1}^K e^{z_{ij}}\right)$$
 
-接下来推导 $\nabla_{\mathbf{w}_k} J$，其中 $\mathbf{w}_k\in\mathbb{R}^{d\times 1}$ 是 $W$ 的第 $k$ 列（被用于计算 $\hat{y_{ik}}$）。对单个样本 $(\mathbf{x}_i, \mathbf{y}_i)$，设其真实类别为 $c$，用链式法则
+接下来推导 $\nabla_{\mathbf{w}_k} J$，其中 $\mathbf{w}_k\in\mathbb{R}^{d\times 1}$ 是 $\mathbf{W}$ 的第 $k$ 列（被用于计算 $\hat{y_{ik}}$）。对单个样本 $(\mathbf{x}_i, \mathbf{y}_i)$，设其真实类别为 $c$，用链式法则
 
 $$\frac{\partial J_i}{\partial \mathbf{w}_k} = \frac{\partial J_i}{\partial z_{ik}} \frac{\partial z_{ik}}{\partial \mathbf{w}_k}$$
 
@@ -114,25 +114,25 @@ $$\nabla_{b_k} J = \frac{1}{n} \sum_{i=1}^n (\hat y_{ik} - y_{ik})$$
 
 下面的内容改编自[知乎-矩阵求导术](https://zhuanlan.zhihu.com/p/24709748)，非常值得一看；或者笔记[[矩阵微积分]]中也要大致摘要
 
-$J_i = -\boldsymbol{y}_i^T\log\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})$，求 $\frac{\partial J_i}{\partial W}$
+$J_i = -\mathbf{y}_i^T\log\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})$，求 $\frac{\partial J_i}{\partial \mathbf{W}}$
 
-其中，令 $\boldsymbol{x}_i=x_i^T\in\mathbb{R}^{d\times 1}$，$\boldsymbol{y}_i=y_i^T\in\mathbb{R}^{K\times 1}$，它们分别是第 $i$ 个样本和标签的列向量；$W\in\mathbb{R}^{d\times K}$，$\boldsymbol{b}=b^T\in\mathbb{R}^{K\times 1}$ 是偏置列向量，$J_i$ 是标量。这里 $\text{softmax}(\boldsymbol{a}) = \frac{\exp(\boldsymbol{a})}{\boldsymbol{1}^T\exp(\boldsymbol{a})}$，其中 $\exp(\boldsymbol{a})$ 表示逐元素求指数，$\boldsymbol{1}$ 代表全1向量
+其中，令 $\mathbf{x}_i=x_i^T\in\mathbb{R}^{d\times 1}$，$\mathbf{y}_i=y_i^T\in\mathbb{R}^{K\times 1}$，它们分别是第 $i$ 个样本和标签的列向量；$\mathbf{W}\in\mathbb{R}^{d\times K}$，$\mathbf{b}=b^T\in\mathbb{R}^{K\times 1}$ 是偏置列向量，$J_i$ 是标量。这里 $\text{softmax}(\mathbf{a}) = \frac{\exp(\mathbf{a})}{\mathbf{1}^T\exp(\mathbf{a})}$，其中 $\exp(\mathbf{a})$ 表示逐元素求指数，$\mathbf{1}$ 代表全1向量
 
 代入softmax
 
-$$J_i = -\boldsymbol{y}_i^T \left(\log (\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))-\boldsymbol{1}\log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))\right) = -\boldsymbol{y}_i^T(W^T\boldsymbol{x}_i+\boldsymbol{b}) + \log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))$$
+$$J_i = -\mathbf{y}_i^T \left(\log (\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))-\mathbf{1}\log(\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))\right) = -\mathbf{y}_i^T(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}) + \log(\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))$$
 
-注意逐元素log满足等式 $\log(\boldsymbol{u}/c) = \log(\boldsymbol{u}) - \boldsymbol{1}\log(c)$，以及 $\boldsymbol{y}_i$ 满足 $\boldsymbol{y}_i^T \boldsymbol{1} = 1$
+注意逐元素log满足等式 $\log(\mathbf{u}/c) = \log(\mathbf{u}) - \mathbf{1}\log(c)$，以及 $\mathbf{y}_i$ 满足 $\mathbf{y}_i^T \mathbf{1} = 1$
 
-对 $W$ 求微分，并将 $\boldsymbol{b}$ 视为常量：
+对 $\mathbf{W}$ 求微分，并将 $\mathbf{b}$ 视为常量：
 
-$$dJ_i =- \boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right)}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}$$
+$$dJ_i =- \mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\frac{\mathbf{1}^T\left(\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})\odot(d\mathbf{W}^T\mathbf{x}_i)\right)}{\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})}$$
 
-再套上迹并做交换，注意可化简 $\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right) = \exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i$，这是根据等式 $\boldsymbol{1}^T (\boldsymbol{u}\odot \boldsymbol{v}) = \boldsymbol{u}^T \boldsymbol{v}$
+再套上迹并做交换，注意可化简 $\mathbf{1}^T\left(\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})\odot(d\mathbf{W}^T\mathbf{x}_i)\right) = \exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i$，这是根据等式 $\mathbf{1}^T (\mathbf{u}\odot \mathbf{v}) = \mathbf{u}^T \mathbf{v}$
 
-$$dJ_i = \text{tr}\left(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}\right) =\text{tr}(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i) = \text{tr}(\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^TdW^T)$$
+$$dJ_i = \text{tr}\left(-\mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\frac{\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i}{\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})}\right) =\text{tr}(-\mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i) = \text{tr}(\mathbf{x}_i(\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})-\mathbf{y}_i)^Td\mathbf{W}^T)$$
 
-所以 $\frac{\partial J_i}{\partial W}=\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^T = \boldsymbol{x}_i(\hat{\boldsymbol{y}}_i - \boldsymbol{y}_i)^T$，这一公式符合上面的逐元素推导
+所以 $\frac{\partial J_i}{\partial \mathbf{W}}=\mathbf{x}_i(\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})-\mathbf{y}_i)^T = \mathbf{x}_i(\hat{\mathbf{y}}_i - \mathbf{y}_i)^T$，这一公式符合上面的逐元素推导
 
 ## 计算优化
 
@@ -162,7 +162,25 @@ $$J_i=-\log(\hat y_{ic})=-z_{ic}+m_i+\log\left(\sum_{j=1}^K e^{z_{ij}-m_i}\right
 
 ## 交叉熵与最大似然估计
 
-TODO
+逻辑回归中，**最小化交叉熵损失**和执行**最大似然估计**是等价的
+
+在逻辑回归的假设里，我们用这样的模型去拟合一条 one-hot 标签 $\mathbf{y}_i$
+
+$$\qquad \hat{\mathbf{y}}_i = \text{softmax}(\mathbf{x}_i\mathbf{W}+\mathbf{b})$$
+
+则根据该模型，实际观测到 $\mathbf{y}_i$ 的概率是正确类的预测概率（第二个式子利用 one-hot 性质，只有 $k=c$ 时指数为1）
+
+$$p(\mathbf{y}_i \mid \mathbf{x}_i) = \hat{y}_{ic} = \prod_{k=1}^K \hat y_{ik}^{y_{ik}}$$
+
+整个数据集的似然函数为
+
+$$L(\mathbf{W},\mathbf{b})=\prod_{i=1}^n p(\mathbf{y}_i\mid \mathbf{x}_i)=\prod_{i=1}^n\prod_{k=1}^K \hat y_{ik}^{y_{ik}}$$
+
+取对数之后即为
+
+$$\log L(\mathbf{W},\mathbf{b})=\sum_{i=1}^n \sum_{k=1}^K y_{ik}\log(\hat y_{ik})=-\sum_{i=1}^n J_i$$
+
+可以看出，最大化似然只需要最小化 $\sum_{i=1}^n J_i$，也就是最小化所有样本交叉熵损失之和（差一个样本量 $n$，不影响参数的选择）
 
 ## 思考
 

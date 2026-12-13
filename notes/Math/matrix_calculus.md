@@ -112,15 +112,17 @@ $$\nabla \nabla^T = \begin{bmatrix} \frac{\partial^2}{\partial x_1^2} & \cdots &
 
 其中tr代表迹trace，为方阵对角线元素之和，满足性质：对同形状的矩阵 $\text{tr}(A^TB) = \sum_{i,j}A_{ij}B_{ij}$，即$\text{tr}(A^TB)$是矩阵A,B的**内积**
 
+（也叫Frobenius 内积；特别的，$\text{tr}(A^T A) = \sum_{ij} X_{ij}^2 = ||X||_F^2$）
+
 所以求数量值函数对向量/矩阵的导数，只需要先求微分，然后两侧取迹，再做一些变换得到 $df = \text{tr}\left(\frac{\partial f}{\partial X}^T dX\right)$ 的形式，就可以得到 $\frac{df}{dX}$
 
 然后给出几个矩阵微分运算法则，类似高中学习的导数公式表
 
-1. 加减法：$d(X\pm Y) = dX \pm dY$；矩阵乘法：$d(XY) = (dX)Y + X dY $；转置：$d(X^T) = (dX)^T$；迹：$d\text{tr}(X) = \text{tr}(dX)$
+1. 加减法：$d(X\pm Y) = dX \pm dY$；矩阵乘法：$d(XY) = (dX)Y + X dY$；转置：$d(X^T) = (dX)^T$；迹：$d\text{tr}(X) = \text{tr}(dX)$
 2. 逆：$dX^{-1} = -X^{-1}dX X^{-1}$。此式可在 $XX^{-1}=I$ 两侧求微分来证明
 3. 行列式：$d|X| = \text{tr}(X^{*}dX)$，其中 $X^{*}$ 表示X的伴随矩阵，在X可逆时又可以写作 $d|X|= |X|\text{tr}(X^{-1}dX)$
 4. 逐元素乘法：$d(X\odot Y) = dX\odot Y + X\odot dY$，$\odot$ 表示同形状的矩阵X,Y逐元素相乘
-5. 逐元素函数：$d\sigma(X) = \sigma'(X)\odot dX $，$\sigma(X) = \left[\sigma(X_{ij})\right]$ 是逐元素标量函数运算，$\sigma'(X)=[\sigma'(X_{ij})]$ 是逐元素求导数。例如 $X=\left[\begin{matrix}X_{11} & X_{12} \\ X_{21} & X_{22}\end{matrix}\right], d \sin(X) = \left[\begin{matrix}\cos X_{11} dX_{11} & \cos X_{12} d X_{12}\\ \cos X_{21} d X_{21}& \cos X_{22} dX_{22}\end{matrix}\right] = \cos(X)\odot dX$
+5. 逐元素函数：$d\sigma(X) = \sigma'(X)\odot dX$，$\sigma(X) = \left[\sigma(X_{ij})\right]$ 是逐元素标量函数运算，$\sigma'(X)=[\sigma'(X_{ij})]$ 是逐元素求导数。例如 $X=\left[\begin{matrix}X_{11} & X_{12} \\ X_{21} & X_{22}\end{matrix}\right], d \sin(X) = \left[\begin{matrix}\cos X_{11} dX_{11} & \cos X_{12} d X_{12}\\ \cos X_{21} d X_{21}& \cos X_{22} dX_{22}\end{matrix}\right] = \cos(X)\odot dX$
 
 迹技巧(trace trick)：
 
@@ -142,15 +144,13 @@ $$df = \text{tr}\left(\frac{\partial f}{\partial Y}^T dY\right) = \text{tr}\left
 
 综合上述的运算法则，可以解决数量值函数对向量/矩阵的导数问题
 
-### 常用导数表
+### 常用微分公式
 
-尽管可以自己写出微分求导，但是还是需要记忆
+尽管可以自己推导微分，但是还是需要记忆
 
-- $\nabla_x Ax = A^T$两边转置得
-- $\nabla_x x^T A = A$
-- $\nabla_x x^T A x = (A + A^T)x$
-- $\nabla_x ||x||^2 = \nabla_x x^T x = 2x$
-- $\nabla_X ||X||_F^2 = 2X$
+- $d(x^T A x) = dx^T A x + x^T A\,dx = x^T(A^T + A)\,dx$
+- $d||x||^2 = d(x^T x) = 2x^T\,dx$
+- $d||X||_F^2 = d \, \text{tr}(X^T X) = 2\text{tr}(X^T dX)$
 
 ## 扩展阅读
 

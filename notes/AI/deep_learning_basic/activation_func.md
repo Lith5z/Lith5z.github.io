@@ -23,7 +23,7 @@ $$\sigma(z) = \frac{1}{1 + e^{-z}}$$
 
 导数是
 
-$$ \sigma'(x) = \frac{-e^{-z}}{(1+e^{-z})^2} = \frac{1-(1+e^{-z})}{(1+e^{-z})^2} = (\frac{1}{1+e^{-z}} - 1) \cdot \frac{1}{1 + e^{-z}} \\ = \sigma(z) (1 - \sigma(z))$$
+$$ \sigma'(z) = \frac{e^{-z}}{(1+e^{-z})^2} = \frac{1}{1+e^{-z}}\cdot(1-\frac{1}{1+e^{-z}} )  \\ = \sigma(z) (1 - \sigma(z))$$
 
 <figure>
   <img src="/assets/images/machine_learning/sigmoid_pic.webp" alt="sigmoid_pic" />
@@ -40,9 +40,11 @@ $$ \sigma'(x) = \frac{-e^{-z}}{(1+e^{-z})^2} = \frac{1-(1+e^{-z})}{(1+e^{-z})^2}
 
 ### Softmax
 
-常用于多分类的输出，其中 $K$ 为输出类别的总数，输入值 $x_i$ 又称作Logits
+常用于分类的输出层，其中 $K$ 为输出类别的总数，输入值 $x_i$ 又称作Logits
 
 $$\text{Softmax}(x_i) = \frac{e^{x_i}}{\sum_{j=1}^K e^{x_j}}$$
+
+事实上用到softmax的时候，往往会结合使用的交叉熵损失函数化简再求梯度（见[逻辑回归](../machine_learning/logistic_regression.md)），不怎么直接对softmax求导。尽管如此，下面是求导过程：
 
 ---
 

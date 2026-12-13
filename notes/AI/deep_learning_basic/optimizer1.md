@@ -24,6 +24,8 @@ $$\text{GD:}\quad \Delta \theta = - \eta \cdot \nabla L(\theta)$$
 
 这种方法最为可行。事实上**一般提到SGD，说的就是小批量梯度下降**，而且AdamW等优化器也是分batch计算梯度的
 
+（用的是平均梯度，因为这样学习率和batch size就解耦了，否则大的batch size的梯度也大，不好调整参数）
+
 ## 学习率
 
 既然梯度本身也有数值大小，为什么还需要乘以学习率？

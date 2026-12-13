@@ -12,19 +12,19 @@ tags: [ML, 线性回归, AI]
 
 ## 输出
 
-对于一条有d个特征的样本 $x \in \mathbb{R}^d$，对应一个同样d维权重向量
+对于一条有d个特征的样本 $\mathbf{x} \in \mathbb{R}^d$，对应一个同样d维权重向量
 
-$$\hat y = w^T x + b$$
+$$\hat y = \mathbf{w}^T \mathbf{x} + b$$
 
-- $w$ 和 $x$ 都是向量，做内积，$b$ 为标量
+- $\mathbf{w}$ 和 $\mathbf{x}$ 都是向量，做内积，$b$ 为标量
 - 结果 $\hat y$ 是标量
 
-如果把n条样本（dataloader里n取batch_size，dataset里是总样本数）并为一个矩阵 $X \in \R^{n \times d}$，那么其中的每个行向量就是一个样本，合并起来写
+如果把n条样本（dataloader里n取batch_size，dataset里是总样本数）并为一个矩阵 $\mathbf{X} \in \R^{n \times d}$，那么其中的每个行向量就是一个样本，合并起来写
 
-$$\hat y = X w + b$$
+$$\hat{\mathbf{y}} = \mathbf{X} \mathbf{w} + b$$
 
 - $b$ 数学上是向量 $\mathbb{R}^n$，但是代码中是一个标量，求和计算通过广播完成
-- 结果 $\hat y \in \R^n$ 是向量
+- 结果 $\hat{\mathbf{y}} \in \R^n$ 是向量
 
 ## 计算损失
 
@@ -34,7 +34,7 @@ $$\hat y = X w + b$$
 
 在线性回归中，常用的损失函数是均方误差：
 
-$$MSE = \frac{1}{n} \sum (\hat y - y)^2$$
+$$MSE = \frac{1}{n} \sum (\hat{\mathbf{y}} - \mathbf{y})^2$$
 
 有时候这里会多出一个常数2，从而去掉求梯度时平方项产生的系数
 
@@ -50,11 +50,11 @@ $$MSE = \frac{1}{n} \sum (\hat y - y)^2$$
 
 紧接着更新权重就变成了一个**最优化问题**，让损失函数取得最小值的权重正确率最高
 
-$$\arg \min_{w,b} L(w,b)$$
+$$\arg \min_{\mathbf{w},b} L(\mathbf{w},b)$$
 
 > 对于线性回归，损失函数MSE是凸函数，上式可以直接解出全局最优解
 > 
-> $$ w = (X^T X)^{-1} X^T y $$
+> $$ \mathbf{w} = (\mathbf{X}^T \mathbf{X})^{-1} \mathbf{X}^T \mathbf{y} $$
 > 
 > 大数据量的情况下，解析方法的开销可能会很大，而优化迭代方法可行性更高。
 > 具体推导可见[[Hessian矩阵]]中关于最小二乘的内容，以及[[矩阵微积分]]。
@@ -65,13 +65,13 @@ $$ \text{GD:}\quad \theta \leftarrow \theta - \eta \nabla_{\theta} L(\theta) $$
 
 $\theta$ 是模型的所有参数，$\eta$ 是学习率 / learning_rate，$L$ 是损失函数。对权重和偏置的梯度分别为
 
-$$\nabla_w L = \frac{2}{n} \sum_{i=1}^{n} (\hat y_i - y_i) \, x_i$$
+$$\nabla_{\mathbf{w}} L = \frac{2}{n} \sum_{i=1}^{n} (\hat y_i - y_i) \, \mathbf{x}_i$$
 
 $$\nabla_b L = \frac{2}{n} \sum_{i=1}^{n} (\hat y_i - y_i)$$
 
 权重和偏置的具体更新公式是
 
-$$w \leftarrow w - \eta \cdot \nabla_w L$$
+$$\mathbf{w} \leftarrow \mathbf{w} - \eta \cdot \nabla_{\mathbf{w}} L$$
 
 $$b \leftarrow b - \eta \cdot \nabla_b L$$
 
@@ -87,7 +87,7 @@ $$L = \|\mathbf{X}\mathbf{w} - \mathbf{y}\|^2 = (\mathbf{X}\mathbf{w} - \mathbf{
 
 $$d L = tr( 2(\mathbf{X}\mathbf{w}-\mathbf{y})^\mathsf{T} \mathbf{X} \, d\mathbf{w})$$
 
-根据微分和导数的关系 $df = \text{tr}\left(\frac{\partial f}{\partial X}^T dX\right)$ 得
+根据微分和导数的关系 $df = \text{tr}\left(\frac{\partial f}{\partial \mathbf{X}}^T d\mathbf{X}\right)$ 得
 
 $$\frac{\partial L}{\partial \mathbf{w}} = 2\mathbf{X}^\mathsf{T}(\mathbf{X}\mathbf{w} - \mathbf{y}) \in \mathbb{R}^d$$
 
