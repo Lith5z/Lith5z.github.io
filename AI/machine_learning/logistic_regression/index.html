@@ -3919,25 +3919,25 @@
 
 <h2 id="_1">输出<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h2>
 <p>对于其中的一个类别来说，就相当于线性回归，原始输出 <span class="arithmatex">\(z\)</span> 的范围是任意的，称为logits；要将得到分类的概率，我们必须保证输出非负的且总和为1，这就需要把原始输出 <span class="arithmatex">\(z\)</span> 映射到概率的区间 <span class="arithmatex">\([0,1]\)</span> 上，这一步使用softmax</p>
-<p>对于<strong>一条样本</strong> <span class="arithmatex">\(x\in\mathbb{R}^{1\times d}\)</span>，多分类逻辑回归先计算所有类别的 logits</p>
-<div class="arithmatex">\[z=xW+b\]</div>
+<p>对于<strong>一条样本</strong> <span class="arithmatex">\(\mathbf{x}\in\mathbb{R}^{1\times d}\)</span>，多分类逻辑回归先计算所有类别的 logits</p>
+<div class="arithmatex">\[\mathbf{z}=\mathbf{x}\mathbf{W}+\mathbf{b}\]</div>
 <ul>
-<li>权重矩阵 <span class="arithmatex">\(W\in\mathbb{R}^{d\times K}\)</span>（理解为从特征到类别的线性变换）</li>
-<li>每个输出神经元都有自己的偏置，故<strong>偏置是向量</strong> <span class="arithmatex">\(b\in\mathbb{R}^{1\times K}\)</span></li>
-<li>因此 <span class="arithmatex">\(z\in\mathbb{R}^{1\times K}\)</span>，第 <span class="arithmatex">\(k\)</span> 个元素 <span class="arithmatex">\(z_k\)</span> 就是第 <span class="arithmatex">\(k\)</span> 类的 logit</li>
+<li>权重矩阵 <span class="arithmatex">\(\mathbf{W}\in\mathbb{R}^{d\times K}\)</span>（理解为从特征到类别的线性变换）</li>
+<li>每个输出神经元都有自己的偏置，故<strong>偏置是向量</strong> <span class="arithmatex">\(\mathbf{b}\in\mathbb{R}^{1\times K}\)</span></li>
+<li>因此 <span class="arithmatex">\(\mathbf{z}\in\mathbb{R}^{1\times K}\)</span>，第 <span class="arithmatex">\(k\)</span> 个元素 <span class="arithmatex">\(z_k\)</span> 就是第 <span class="arithmatex">\(k\)</span> 类的 logit</li>
 </ul>
 <p>经过 softmax 后，第 <span class="arithmatex">\(k\)</span> 类的概率为</p>
 <div class="arithmatex">\[\hat y_k=\frac{e^{z_k}}{\sum_{j=1}^K e^{z_j}}\]</div>
-<p>如果写成矩阵形式，那么<strong>一个 batch</strong> 组成的样本 <span class="arithmatex">\(X \in \mathbb{R}^{n \times d}\)</span></p>
-<div class="arithmatex">\[Z = XW + b\]</div>
-<div class="arithmatex">\[\hat Y = \text{softmax}(Z)\]</div>
+<p>如果写成矩阵形式，那么<strong>一个 batch</strong> 组成的样本 <span class="arithmatex">\(\mathbf{X} \in \mathbb{R}^{n \times d}\)</span></p>
+<div class="arithmatex">\[\mathbf{Z} = \mathbf{X}\mathbf{W} + \mathbf{b}\]</div>
+<div class="arithmatex">\[\hat{\mathbf{Y}} = \text{softmax}(\mathbf{Z})\]</div>
 <ul>
-<li>因为 <span class="arithmatex">\(XW \in \mathbb{R}^{n \times K}\)</span>，这里会在维度0上对 <span class="arithmatex">\(b\)</span> 进行广播</li>
-<li><span class="arithmatex">\(\hat Y \in \mathbb{R}^{n \times K}\)</span>，每一行是一条样本的各个类别的概率，故 softmax 是逐行进行计算的</li>
+<li>因为 <span class="arithmatex">\(\mathbf{X}\mathbf{W} \in \mathbb{R}^{n \times K}\)</span>，这里会在维度0上对 <span class="arithmatex">\(\mathbf{b}\)</span> 进行广播</li>
+<li><span class="arithmatex">\(\hat{\mathbf{Y}} \in \mathbb{R}^{n \times K}\)</span>，每一行是一条样本的各个类别的概率，故 softmax 是逐行进行计算的</li>
 </ul>
 <h2 id="_2">损失<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>逻辑回归中使用的是交叉熵损失/CrossEntropyLoss</p>
-<p>设第 <span class="arithmatex">\(i\)</span> 个样本的真实标签为 one-hot 向量 <span class="arithmatex">\(y_i\)</span>，模型输出的概率向量为 <span class="arithmatex">\(\hat{y}_i\)</span>，则该样本的损失为</p>
+<p>设第 <span class="arithmatex">\(i\)</span> 个样本的真实标签为 one-hot 向量 <span class="arithmatex">\(\mathbf{y}_i\)</span>，模型输出的概率向量为 <span class="arithmatex">\(\hat{\mathbf{y}}_i\)</span>，则该样本的损失为</p>
 <div class="arithmatex">\[J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})\]</div>
 <ul>
 <li><span class="arithmatex">\(y_{ik}\)</span> 是第 <span class="arithmatex">\(i\)</span> 个样本是否属于第 <span class="arithmatex">\(k\)</span> 类</li>
@@ -3954,9 +3954,9 @@
 <div class="arithmatex">\[J_i=-\sum_{k=1}^K y_{ik}\log(\hat y_{ik})\]</div>
 <p>假设第 <span class="arithmatex">\(i\)</span> 个样本属于第 <span class="arithmatex">\(c\)</span> 类，由于one-hot向量 <span class="arithmatex">\(\mathbf{y}_i\)</span> 只有 <span class="arithmatex">\(y_{ic} = 1\)</span> 其余元素为0，上面的求和式只剩下一项</p>
 <div class="arithmatex">\[J_i=-\log(\hat y_{ic})\]</div>
-<p>然后 <span class="arithmatex">\(\hat{y_{ic}}\)</span> 代入softmax，得到最后的表达式，这时候就没有y项了</p>
+<p>然后 <span class="arithmatex">\(\hat{y_{ic}}\)</span> 代入softmax，得到<strong>最后的表达式</strong>（该式在后面的计算优化、最大似然估计部分会反复出现），这时候就没有y项了</p>
 <div class="arithmatex">\[J_i =-\log\left( \frac{e^{z_{ic}}} {\sum_{j=1}^K e^{z_{ij}}} \right) =-z_{ic}+\log\left(\sum_{j=1}^K e^{z_{ij}}\right)\]</div>
-<p>接下来推导 <span class="arithmatex">\(\nabla_{\mathbf{w}_k} J\)</span>，其中 <span class="arithmatex">\(\mathbf{w}_k\in\mathbb{R}^{d\times 1}\)</span> 是 <span class="arithmatex">\(W\)</span> 的第 <span class="arithmatex">\(k\)</span> 列（被用于计算 <span class="arithmatex">\(\hat{y_{ik}}\)</span>）。对单个样本 <span class="arithmatex">\((\mathbf{x}_i, \mathbf{y}_i)\)</span>，设其真实类别为 <span class="arithmatex">\(c\)</span>，用链式法则</p>
+<p>接下来推导 <span class="arithmatex">\(\nabla_{\mathbf{w}_k} J\)</span>，其中 <span class="arithmatex">\(\mathbf{w}_k\in\mathbb{R}^{d\times 1}\)</span> 是 <span class="arithmatex">\(\mathbf{W}\)</span> 的第 <span class="arithmatex">\(k\)</span> 列（被用于计算 <span class="arithmatex">\(\hat{y_{ik}}\)</span>）。对单个样本 <span class="arithmatex">\((\mathbf{x}_i, \mathbf{y}_i)\)</span>，设其真实类别为 <span class="arithmatex">\(c\)</span>，用链式法则</p>
 <div class="arithmatex">\[\frac{\partial J_i}{\partial \mathbf{w}_k} = \frac{\partial J_i}{\partial z_{ik}} \frac{\partial z_{ik}}{\partial \mathbf{w}_k}\]</div>
 <p>第一项</p>
 <div class="arithmatex">\[\frac{\partial J_i}{\partial z_{ik}} = -\mathbb{1}[k=c] + \frac{e^{z_{ik}}}{\sum_{j=1}^K e^{z_{ij}}} = \hat y_{ik}-y_{ik}\]</div>
@@ -3973,16 +3973,16 @@
 <p>和二分类的形式完全一样</p>
 <h3 id="_5">矩阵形式<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
 <p>下面的内容改编自<a href="https://zhuanlan.zhihu.com/p/24709748">知乎-矩阵求导术</a>，非常值得一看；或者笔记[[矩阵微积分]]中也要大致摘要</p>
-<p><span class="arithmatex">\(J_i = -\boldsymbol{y}_i^T\log\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})\)</span>，求 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}\)</span></p>
-<p>其中，令 <span class="arithmatex">\(\boldsymbol{x}_i=x_i^T\in\mathbb{R}^{d\times 1}\)</span>，<span class="arithmatex">\(\boldsymbol{y}_i=y_i^T\in\mathbb{R}^{K\times 1}\)</span>，它们分别是第 <span class="arithmatex">\(i\)</span> 个样本和标签的列向量；<span class="arithmatex">\(W\in\mathbb{R}^{d\times K}\)</span>，<span class="arithmatex">\(\boldsymbol{b}=b^T\in\mathbb{R}^{K\times 1}\)</span> 是偏置列向量，<span class="arithmatex">\(J_i\)</span> 是标量。这里 <span class="arithmatex">\(\text{softmax}(\boldsymbol{a}) = \frac{\exp(\boldsymbol{a})}{\boldsymbol{1}^T\exp(\boldsymbol{a})}\)</span>，其中 <span class="arithmatex">\(\exp(\boldsymbol{a})\)</span> 表示逐元素求指数，<span class="arithmatex">\(\boldsymbol{1}\)</span> 代表全1向量</p>
+<p><span class="arithmatex">\(J_i = -\mathbf{y}_i^T\log\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})\)</span>，求 <span class="arithmatex">\(\frac{\partial J_i}{\partial \mathbf{W}}\)</span></p>
+<p>其中，令 <span class="arithmatex">\(\mathbf{x}_i=x_i^T\in\mathbb{R}^{d\times 1}\)</span>，<span class="arithmatex">\(\mathbf{y}_i=y_i^T\in\mathbb{R}^{K\times 1}\)</span>，它们分别是第 <span class="arithmatex">\(i\)</span> 个样本和标签的列向量；<span class="arithmatex">\(\mathbf{W}\in\mathbb{R}^{d\times K}\)</span>，<span class="arithmatex">\(\mathbf{b}=b^T\in\mathbb{R}^{K\times 1}\)</span> 是偏置列向量，<span class="arithmatex">\(J_i\)</span> 是标量。这里 <span class="arithmatex">\(\text{softmax}(\mathbf{a}) = \frac{\exp(\mathbf{a})}{\mathbf{1}^T\exp(\mathbf{a})}\)</span>，其中 <span class="arithmatex">\(\exp(\mathbf{a})\)</span> 表示逐元素求指数，<span class="arithmatex">\(\mathbf{1}\)</span> 代表全1向量</p>
 <p>代入softmax</p>
-<div class="arithmatex">\[J_i = -\boldsymbol{y}_i^T \left(\log (\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))-\boldsymbol{1}\log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))\right) = -\boldsymbol{y}_i^T(W^T\boldsymbol{x}_i+\boldsymbol{b}) + \log(\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b}))\]</div>
-<p>注意逐元素log满足等式 <span class="arithmatex">\(\log(\boldsymbol{u}/c) = \log(\boldsymbol{u}) - \boldsymbol{1}\log(c)\)</span>，以及 <span class="arithmatex">\(\boldsymbol{y}_i\)</span> 满足 <span class="arithmatex">\(\boldsymbol{y}_i^T \boldsymbol{1} = 1\)</span></p>
-<p>对 <span class="arithmatex">\(W\)</span> 求微分，并将 <span class="arithmatex">\(\boldsymbol{b}\)</span> 视为常量：</p>
-<div class="arithmatex">\[dJ_i =- \boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right)}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}\]</div>
-<p>再套上迹并做交换，注意可化简 <span class="arithmatex">\(\boldsymbol{1}^T\left(\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})\odot(dW^T\boldsymbol{x}_i)\right) = \exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i\)</span>，这是根据等式 <span class="arithmatex">\(\boldsymbol{1}^T (\boldsymbol{u}\odot \boldsymbol{v}) = \boldsymbol{u}^T \boldsymbol{v}\)</span></p>
-<div class="arithmatex">\[dJ_i = \text{tr}\left(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\frac{\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i}{\boldsymbol{1}^T\exp(W^T\boldsymbol{x}_i+\boldsymbol{b})}\right) =\text{tr}(-\boldsymbol{y}_i^TdW^T\boldsymbol{x}_i+\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})^TdW^T\boldsymbol{x}_i) = \text{tr}(\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^TdW^T)\]</div>
-<p>所以 <span class="arithmatex">\(\frac{\partial J_i}{\partial W}=\boldsymbol{x}_i(\text{softmax}(W^T\boldsymbol{x}_i+\boldsymbol{b})-\boldsymbol{y}_i)^T = \boldsymbol{x}_i(\hat{\boldsymbol{y}}_i - \boldsymbol{y}_i)^T\)</span>，这一公式符合上面的逐元素推导</p>
+<div class="arithmatex">\[J_i = -\mathbf{y}_i^T \left(\log (\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))-\mathbf{1}\log(\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))\right) = -\mathbf{y}_i^T(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}) + \log(\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b}))\]</div>
+<p>注意逐元素log满足等式 <span class="arithmatex">\(\log(\mathbf{u}/c) = \log(\mathbf{u}) - \mathbf{1}\log(c)\)</span>，以及 <span class="arithmatex">\(\mathbf{y}_i\)</span> 满足 <span class="arithmatex">\(\mathbf{y}_i^T \mathbf{1} = 1\)</span></p>
+<p>对 <span class="arithmatex">\(\mathbf{W}\)</span> 求微分，并将 <span class="arithmatex">\(\mathbf{b}\)</span> 视为常量：</p>
+<div class="arithmatex">\[dJ_i =- \mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\frac{\mathbf{1}^T\left(\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})\odot(d\mathbf{W}^T\mathbf{x}_i)\right)}{\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})}\]</div>
+<p>再套上迹并做交换，注意可化简 <span class="arithmatex">\(\mathbf{1}^T\left(\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})\odot(d\mathbf{W}^T\mathbf{x}_i)\right) = \exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i\)</span>，这是根据等式 <span class="arithmatex">\(\mathbf{1}^T (\mathbf{u}\odot \mathbf{v}) = \mathbf{u}^T \mathbf{v}\)</span></p>
+<div class="arithmatex">\[dJ_i = \text{tr}\left(-\mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\frac{\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i}{\mathbf{1}^T\exp(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})}\right) =\text{tr}(-\mathbf{y}_i^Td\mathbf{W}^T\mathbf{x}_i+\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})^Td\mathbf{W}^T\mathbf{x}_i) = \text{tr}(\mathbf{x}_i(\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})-\mathbf{y}_i)^Td\mathbf{W}^T)\]</div>
+<p>所以 <span class="arithmatex">\(\frac{\partial J_i}{\partial \mathbf{W}}=\mathbf{x}_i(\text{softmax}(\mathbf{W}^T\mathbf{x}_i+\mathbf{b})-\mathbf{y}_i)^T = \mathbf{x}_i(\hat{\mathbf{y}}_i - \mathbf{y}_i)^T\)</span>，这一公式符合上面的逐元素推导</p>
 <h2 id="_6">计算优化<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>前面为了推导梯度，已经对单样本损失做了一定的化简</p>
 <div class="arithmatex">\[J_i=-z_{ic}+\log\left(\sum_j e^{z_{ij}}\right)\]</div>
@@ -3999,7 +3999,16 @@
 <p>这就是 PyTorch 中不需要在模型最后添加 <code>nn.Softmax(dim=-1)</code> 的原因，PyTorch的 <code>nn.CrossEntropyLoss()</code> 需要直接代入 logits，用这个数值稳定的方式计算</p>
 </blockquote>
 <h2 id="_7">交叉熵与最大似然估计<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
-<p>TODO</p>
+<p>逻辑回归中，<strong>最小化交叉熵损失</strong>和执行<strong>最大似然估计</strong>是等价的</p>
+<p>在逻辑回归的假设里，我们用这样的模型去拟合一条 one-hot 标签 <span class="arithmatex">\(\mathbf{y}_i\)</span></p>
+<div class="arithmatex">\[\qquad \hat{\mathbf{y}}_i = \text{softmax}(\mathbf{x}_i\mathbf{W}+\mathbf{b})\]</div>
+<p>则根据该模型，实际观测到 <span class="arithmatex">\(\mathbf{y}_i\)</span> 的概率是正确类的预测概率（第二个式子利用 one-hot 性质，只有 <span class="arithmatex">\(k=c\)</span> 时指数为1）</p>
+<div class="arithmatex">\[p(\mathbf{y}_i \mid \mathbf{x}_i) = \hat{y}_{ic} = \prod_{k=1}^K \hat y_{ik}^{y_{ik}}\]</div>
+<p>整个数据集的似然函数为</p>
+<div class="arithmatex">\[L(\mathbf{W},\mathbf{b})=\prod_{i=1}^n p(\mathbf{y}_i\mid \mathbf{x}_i)=\prod_{i=1}^n\prod_{k=1}^K \hat y_{ik}^{y_{ik}}\]</div>
+<p>取对数之后即为</p>
+<div class="arithmatex">\[\log L(\mathbf{W},\mathbf{b})=\sum_{i=1}^n \sum_{k=1}^K y_{ik}\log(\hat y_{ik})=-\sum_{i=1}^n J_i\]</div>
+<p>可以看出，最大化似然只需要最小化 <span class="arithmatex">\(\sum_{i=1}^n J_i\)</span>，也就是最小化所有样本交叉熵损失之和（差一个样本量 <span class="arithmatex">\(n\)</span>，不影响参数的选择）</p>
 <h2 id="_8">思考<a class="headerlink" href="#_8" title="Permanent link">&para;</a></h2>
 <ol>
 <li>Q：逻辑回归为什么要加softmax？直接取logits最大的类别作为预测类别不就行了，映射到概率的意义是什么
@@ -4117,7 +4126,7 @@ A：通过argmax确定类别可行，但是无法训练，因为结果是离散�
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月4日 09:22:36 UTC">2026年12月4日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月13日 12:03:18 UTC">2026年12月13日</span>
   </span>
 
     

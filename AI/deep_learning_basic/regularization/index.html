@@ -1185,17 +1185,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        代码
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -1214,10 +1203,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         代码
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        其他
       
     </span>
   </a>
@@ -3771,17 +3771,6 @@
   
 </li>
         
-          <li class="md-nav__item">
-  <a href="#_4" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        代码
-      
-    </span>
-  </a>
-  
-</li>
-        
       </ul>
     </nav>
   
@@ -3800,10 +3789,21 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#_5" class="md-nav__link">
+  <a href="#_4" class="md-nav__link">
     <span class="md-ellipsis">
       
         代码
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#_5" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        其他
       
     </span>
   </a>
@@ -3962,7 +3962,7 @@
 <li>训练集loss下降，但是某个时刻之后验证集的loss开始上升</li>
 </ul>
 <p>即为过拟合，一般是由于训练集的数据不足而模型参数量太大，使得模型倾向于记忆训练集（优化的目标是训练集上的loss，一个极端的例子就是模型直接对训练集打表，训练集上loss为0，但是无泛化能力），泛化能力差</p>
-<p>广义的正则化regularization就是解决模型过拟合的方法，让模型学习更简单的模式</p>
+<p>广义的正则化regularization就是解决模型过拟合的方法，让模型学习更简单的模式。模型的权重分布和激活值都会更加的平均，极端值变少</p>
 <h2 id="l1l2">L1/L2正则化<a class="headerlink" href="#l1l2" title="Permanent link">&para;</a></h2>
 <p>在损失函数中添加与参数 <span class="arithmatex">\(w\)</span> 的大小相关的惩罚项，从而尽量得到简单的模型。分别指衡量参数向量 <span class="arithmatex">\(w\)</span> 大小的L1/L2范数（见[[矩阵理论]]）</p>
 <p>下面的 <span class="arithmatex">\(\lambda\)</span> 是影响正则化强度的参数</p>
@@ -3970,79 +3970,87 @@
 <div class="arithmatex">\[L_1(w) = L(w) + \lambda ||w||_1 = L(w) + \lambda \sum_i |w_i|\]</div>
 <p>参数更新规则是</p>
 <div class="arithmatex">\[w \leftarrow w - \eta \nabla L(w) - \eta \lambda \, \text{sign}(w)\]</div>
-<p>参数受到一个固定大小的向零方向的量 <span class="arithmatex">\(\eta \lambda\)</span>，L1正则化倾向于产生稀疏参数</p>
+<p>参数受到一个固定大小的向零方向的量 <span class="arithmatex">\(\eta \lambda\)</span>，L1正则化倾向于把只保留一些参数，其他的清零，这称为特征选择</p>
 <h3 id="l2">L2<a class="headerlink" href="#l2" title="Permanent link">&para;</a></h3>
 <div class="arithmatex">\[L_2(w) = L(w) + \frac{\lambda}{2} ||w||^2_2 = L(w) + \frac{\lambda}{2} \sum_i w_i^2\]</div>
 <p>新损失函数的梯度是</p>
 <div class="arithmatex">\[\nabla L_2(w) = \nabla L(w) + \lambda w\]</div>
 <p>参数更新规则是</p>
 <div class="arithmatex">\[w \leftarrow w - \eta \nabla L(w) - \eta \lambda w = (1 - \eta \lambda)w - \eta \nabla L(w)\]</div>
-<p>旧参数乘以了小于1的因子 <span class="arithmatex">\((1 - \eta \lambda)\)</span> 整体地向0收缩，而且L2项产生的梯度和参数的大小相关，因而L2正则化倾向于产生均匀缩小的参数</p>
-<p>加上可导的原因，L2正则化更为常用</p>
+<p>旧参数乘以了小于1的因子 <span class="arithmatex">\((1 - \eta \lambda)\)</span> 整体地向0收缩，而且L2项产生的梯度和参数的大小相关，过大的参数受到的惩罚更大，因而L2正则化倾向于产生均匀的参数</p>
+<blockquote>
+<p>在一个线性回归模型的训练里，训练loss随着 <span class="arithmatex">\(\lambda\)</span> 同步增大，直到 <span class="arithmatex">\(\lambda\)</span> 很大的时候，L2惩罚主导优化过程，训练倾向于得到全0参数；而测试loss随着 <span class="arithmatex">\(\lambda\)</span> 增大而减小。
+需要注意的是 <span class="arithmatex">\(\lambda\)</span> 不能过大，如果 <span class="arithmatex">\((1 - \eta \lambda) &lt; -1\)</span> 即 <span class="arithmatex">\(\eta \lambda &gt; 2\)</span>，每次更新都会放大参数，这样训练无法收敛的。</p>
+</blockquote>
 <h2 id="_3">权重衰减<a class="headerlink" href="#_3" title="Permanent link">&para;</a></h2>
 <p>在参数更新时，把旧参数乘以一个小于1的因子，让权重自然缩小</p>
 <div class="arithmatex">\[w \leftarrow (1 - \eta \lambda)w - \eta \nabla L(w)\]</div>
 <p><span class="arithmatex">\(\lambda\)</span> 为权重衰减系数，通常取1e-4</p>
+<blockquote>
+<p>然而 <span class="arithmatex">\(\lambda\)</span> 的具体取值是和lr相关的，因为每一步权重衰减的系数是 <span class="arithmatex">\(1 - \eta \lambda\)</span>，整个训练期的总收缩比例是 <span class="arithmatex">\(\exp(-\eta\lambda T)\)</span>（<span class="arithmatex">\(T\)</span> 是总步数）。
+例如 ImageNet 上 <span class="arithmatex">\(\eta=0.1,\lambda=10^{-4}\)</span>、45 万步，最后的结果约为1%</p>
+</blockquote>
 <h3 id="l2_1">和L2正则化<a class="headerlink" href="#l2_1" title="Permanent link">&para;</a></h3>
 <p>用标准的梯度下降更新参数（比如不带动量的SGD）时，L2正则化和权重衰减是等价的，两者的参数更新公式都是 <span class="arithmatex">\(w \leftarrow (1 - \eta \lambda)w - \eta \nabla L(w)\)</span></p>
 <p>所以，在PyTorch中，L2正则化和权重衰减的实现方式是一致的。例如在 <code>torch.optim.SGD</code> 源码中，<code>weight_decay</code> 参数直接在求出原始梯度后修改 <code>grad = grad + weight_decay * param</code>（也就是添加L2惩罚项的梯度）</p>
 <p>之所以这么做，是因为梯度加法是优化器统一处理所有惩罚项（如L1、L2）的标准接口，代码复用性更好</p>
 <p>然而对于不按标准梯度下降更新的优化器，比如动量法、Adam等自适应优化器，两者就不等价了，可见[[优化器-自适应学习率]]</p>
-<h3 id="_4">代码<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
-<p>对于PyTorch，使用L2正则化最简单的方法是通过优化器的权重衰减</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch.optim</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">optim</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># 定义优化器时设置 weight_decay</span>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="n">optimizer</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">SGD</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.01</span><span class="p">,</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="c1"># 或者使用 AdamW</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="n">optimizer2</span> <span class="o">=</span> <span class="n">optim</span><span class="o">.</span><span class="n">AdamW</span><span class="p">(</span><span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">(),</span> <span class="n">lr</span><span class="o">=</span><span class="mf">0.001</span><span class="p">,</span> <span class="n">weight_decay</span><span class="o">=</span><span class="mf">1e-4</span><span class="p">)</span>
-</code></pre></div>
-<p>对于Adam等不等价的优化器或者实现L1正则化，可以手动修改损失函数</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">torch</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="c1"># 假设 model 是你的模型，criterion 是损失函数</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="n">l2_lambda</span> <span class="o">=</span> <span class="mf">0.001</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="n">l2_reg</span> <span class="o">=</span> <span class="n">torch</span><span class="o">.</span><span class="n">tensor</span><span class="p">(</span><span class="mf">0.</span><span class="p">,</span> <span class="n">requires_grad</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>
-<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="c1"># 遍历模型参数，计算其平方和</span>
-<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="k">for</span> <span class="n">param</span> <span class="ow">in</span> <span class="n">model</span><span class="o">.</span><span class="n">parameters</span><span class="p">():</span>
-<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>    <span class="n">l2_reg</span> <span class="o">=</span> <span class="n">l2_reg</span> <span class="o">+</span> <span class="n">torch</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">param</span><span class="p">,</span> <span class="n">p</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span> <span class="o">**</span> <span class="mi">2</span>
-<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
-<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="c1"># 总损失 = 原始损失 + 正则化项</span>
-<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="n">loss</span> <span class="o">=</span> <span class="n">criterion</span><span class="p">(</span><span class="n">output</span><span class="p">,</span> <span class="n">target</span><span class="p">)</span> <span class="o">+</span> <span class="n">l2_lambda</span> <span class="o">*</span> <span class="n">l2_reg</span>
-<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>
-<a id="__codelineno-1-14" name="__codelineno-1-14" href="#__codelineno-1-14"></a><span class="c1"># 然后正常进行反向传播</span>
-<a id="__codelineno-1-15" name="__codelineno-1-15" href="#__codelineno-1-15"></a><span class="n">loss</span><span class="o">.</span><span class="n">backward</span><span class="p">()</span>
-<a id="__codelineno-1-16" name="__codelineno-1-16" href="#__codelineno-1-16"></a><span class="n">optimizer</span><span class="o">.</span><span class="n">step</span><span class="p">()</span>
-</code></pre></div>
 <h2 id="dropout">Dropout<a class="headerlink" href="#dropout" title="Permanent link">&para;</a></h2>
-<p>随机让一些神经元在本次前向传播时置0，降低神经元之间的依赖</p>
-<h3 id="_5">代码<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p>随机让一些神经元在本次前向传播时置0，降低神经元之间的依赖。这也相当于在层之间引入噪声，这是模型简单性的平滑性角度，即函数不应该对其输入的微小变化敏感</p>
+<p>dropout方法应当使激活值 <span class="arithmatex">\(h\)</span> 在传播过程中的期望保持不变，所以对于没有被置0的激活值，要做一定比例的缩放，比如</p>
+<div class="arithmatex">\[h' = \begin{cases} 0 \qquad \text{概率为p} \\ \frac{h}{1-p} \qquad \text{otherwise} \end{cases}\]</div>
+<p>由此可以得到，原始激活值 <span class="arithmatex">\(h\)</span> 和dropout之后的 <span class="arithmatex">\(h'\)</span> 的统计量关系</p>
+<div class="arithmatex">\[E(h') = E(h)\]</div>
+<div class="arithmatex">\[Var(h') = Var(h) + \frac{p}{1-p} E(h^2)\]</div>
+<p>特别的，当 <span class="arithmatex">\(E(h)=0\)</span> 时（假设通过合理的初始化，训练之后激活值保持着正态分布），有</p>
+<div class="arithmatex">\[Var(h') = \frac{Var(h)}{1-p}\]</div>
+<p>所以dropout起到了一种<strong>添加噪声</strong>的作用</p>
+<p>（具体的计算推导是 <span class="arithmatex">\(h' = \frac{hM}{1-p}\)</span>，其中 <span class="arithmatex">\(M \sim B(1-p)\)</span>，假设 <span class="arithmatex">\(M\)</span> 与 <span class="arithmatex">\(h\)</span> 独立，然后代入期望和方差的定义即可）</p>
+<h3 id="_4">代码<a class="headerlink" href="#_4" title="Permanent link">&para;</a></h3>
 <p>Dropout层添加在激活函数之后，参数p是神经元被置零的概率，默认0.5</p>
 <ul>
 <li>对于MLP，建议取0.5，输入层需要略小以保持原本信息</li>
 <li>对于transformer，建议~0.1</li>
 <li>CNN不建议使用，因为CNN本身就需要局部相关性</li>
 </ul>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>    <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>        <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3072</span><span class="p">,</span> <span class="mi">512</span><span class="p">),</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.3</span><span class="p">),</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">512</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>
-<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a>            <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
-<a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a>            <span class="c1"># 不加softmax，因为交叉熵损失自带</span>
-<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a>        <span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>    <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    <span class="bp">self</span><span class="o">.</span><span class="n">model</span> <span class="o">=</span> <span class="n">nn</span><span class="o">.</span><span class="n">Sequential</span><span class="p">(</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">3072</span><span class="p">,</span> <span class="mi">512</span><span class="p">),</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.3</span><span class="p">),</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>
+<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">512</span><span class="p">,</span> <span class="mi">256</span><span class="p">),</span>
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">ReLU</span><span class="p">(),</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">Dropout</span><span class="p">(</span><span class="mf">0.4</span><span class="p">),</span>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>        <span class="n">nn</span><span class="o">.</span><span class="n">Linear</span><span class="p">(</span><span class="mi">256</span><span class="p">,</span> <span class="mi">10</span><span class="p">),</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>        <span class="c1"># 不加softmax，因为交叉熵损失自带</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>    <span class="p">)</span>
 </code></pre></div>
-<p>在训练时，因为部分神经元置零会影响输出的分布，所以pytorch会对剩余神经元的输出乘以 <span class="arithmatex">\(\frac{1}{1-p}\)</span>；推理时，Dropout层不会起作用，变为恒等输出</p>
+<p>或者自己实现（不能直接放到继承nn.Module的网络里，pytorch提供的Dropout层在<code>.eval()</code>模式下会自动关闭，自己实现的要自己修改forward）</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">dropout_layer</span><span class="p">(</span><span class="n">X</span><span class="p">:</span> <span class="n">torch</span><span class="o">.</span><span class="n">Tensor</span><span class="p">,</span> <span class="n">dropout</span><span class="p">):</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">    </span><span class="sd">"""dropout != 0 or 1"""</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    <span class="n">keep</span> <span class="o">=</span> <span class="p">(</span><span class="n">torch</span><span class="o">.</span><span class="n">rand_like</span><span class="p">(</span><span class="n">X</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">dropout</span><span class="p">)</span><span class="o">.</span><span class="n">to</span><span class="p">(</span><span class="n">X</span><span class="o">.</span><span class="n">dtype</span><span class="p">)</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    <span class="k">return</span> <span class="n">X</span> <span class="o">*</span> <span class="n">keep</span> <span class="o">/</span> <span class="p">(</span><span class="mf">1.0</span> <span class="o">-</span> <span class="n">dropout</span><span class="p">)</span>
+</code></pre></div>
+<p>通常在测试/推理时，Dropout层不会起作用，变为恒等输出（测试时网络的参数已经确定，再使用dropout就是主动引入噪声；然而如果多次测试取平均，这种dropout噪声会相互抵消，最后的结果和关闭dropout测试应该是相近的）</p>
+<blockquote>
+<p>一些研究人员在测试时使用暂退法，用于估计神经网络预测的“不确定性”：如果通过许多不同的暂退法遮盖后得到的预测结果都是一致的，那么我们可以说网络发挥更稳定</p>
+</blockquote>
+<h3 id="_5">其他<a class="headerlink" href="#_5" title="Permanent link">&para;</a></h3>
+<p>TODO 这部分的数学推导超出了我目前的能力，暂时是AI完成的</p>
+<div class="arithmatex">\[E[L(h')]\approx L(h)+\frac{p}{2q}\sum_j h_j^2\,\big[\nabla^2L\big]_{jj}\]</div>
+<p>总的来说，dropout可以从多个视角看待</p>
+<ol>
+<li>dropout引入的噪声产生的额外loss <span class="arithmatex">\(\frac{p}{2q}\sum_j h_j^2\,\big[\nabla^2L\big]_{jj}\)</span> 正比于激活值的平方 <span class="arithmatex">\(h_j^2\)</span>，所以大的激活值会被惩罚，分布会变得均匀，相当于降低对神经元j的依赖</li>
+<li>当dropout添加到输入层的时候，二阶项是 <span class="arithmatex">\(\frac{p}{q}\sum_i w_i^2 E[x_i^2]\)</span>，此时类似L2正则化，不过按照输入数据进行了加权，让权重的分布变得更加均匀（L2是平均的缩小权重）</li>
+<li>集成学习的视角，训练时每个mini batch的dropout层会产生一个mask，每个权重都有置0和保留并缩放的可能，相当于从2^n个共享权重的子网络里选一个来更新；测试时不进行dropout，相当于这些网络的平均结果</li>
+</ol>
 <h2 id="_6">早停<a class="headerlink" href="#_6" title="Permanent link">&para;</a></h2>
 <p>在训练的epoch主循环中评估验证集的loss，如果patience个epoch后还没有改善，就停止训练</p>
 <p>没有修改模型本身，但限制了训练步数，可探索的参数空间更小，等价于限制模型复杂度，所以也称作隐式正则化</p>
+<p>因为不需要调整超参数，早停是比较有效的手段</p>
 <h2 id="_7">数据增强<a class="headerlink" href="#_7" title="Permanent link">&para;</a></h2>
 <p>对现有的数据进行变换（翻转，裁切，颜色抖动）相当于扩大了数据量，来解决过拟合问题</p>
 
@@ -4067,7 +4075,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年9月14日 12:46:39 UTC">2026年9月14日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月13日 12:03:18 UTC">2026年12月13日</span>
   </span>
 
     

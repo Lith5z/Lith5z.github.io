@@ -3788,25 +3788,44 @@
 
 <h1 id="_1">参数初始化<a class="headerlink" href="#_1" title="Permanent link">&para;</a></h1>
 <h2 id="_2">为什么<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
-<p>如果所有参数都初始化为0，则每一层的神经元都会给出相同的输出，反向传播时每一层的梯度也一样，一层网络相当于退化为一个神经元</p>
-<p>所以应当随机初始化参数，但是我们希望初始化后的网络，能让数据在传播过程中保持稳定，也就是数据均值和方差稳定；否则可能会造成饱和（对于simgoid如果激活值过大）、训练不稳定（梯度过大）、震荡（不同特征尺度差异让损失函数的等高线从圆形变成狭长椭圆，梯度方向偏离最优方向，优化器来回震荡）等问题</p>
+<ul>
+<li>打破对称性：如果一层的所有权重都初始化为某个常数c，则反向传播时该一层的每个权重的梯度也一样，这一层网络相当于退化为一个神经元</li>
+<li>避免梯度爆炸：多层的神经网络每层的梯度是累乘的，所以数值可能会越来越大（可以用pytorch生成一个方差为1的矩阵，取100次幂后参数的量级都达到了e25）</li>
+</ul>
+<p>所以我们希望初始化后的网络，能让数据在传播过程中保持稳定，也就是数据均值和方差稳定；否则可能会造成下列问题</p>
+<ul>
+<li>饱和，数据都集中在0的附近，导致梯度也过小（假设用 <span class="arithmatex">\(\mathcal{N}(0,0.01)\)</span> 这样的分布初始化，在训练初期，数据会根据逐层向0压缩）</li>
+<li>训练不稳定（梯度过大）</li>
+<li>震荡</li>
+</ul>
 <p>有两种常用的初始化手段</p>
 <h2 id="xavier">Xavier初始化<a class="headerlink" href="#xavier" title="Permanent link">&para;</a></h2>
 <p>约定：</p>
 <ul>
 <li>考虑一个使用对称激活函数 <span class="arithmatex">\(f\)</span> 的密集神经网络，且满足 <span class="arithmatex">\(f'(0)=1\)</span></li>
 <li>假设在初始化阶段，网络处于线性工作区，即 <span class="arithmatex">\(f'(s) \approx 1\)</span></li>
-<li>权重独立采样，均值为0，且输入特征同分布，方差记为 <span class="arithmatex">\(Var[x]\)</span></li>
+<li>权重独立采样，均值为0，且输入特征同分布，方差记为 <span class="arithmatex">\(Var(x)\)</span></li>
 </ul>
-<p>具体推导可见[[Xavier初始化]]论文阅读笔记，下面是极简版的推导</p>
-<p>考虑没有激活函数和偏置的线性层，输出神经元 <span class="arithmatex">\(y=\sum_{i=1}^n w_i x_i\)</span>，假设 <span class="arithmatex">\(x_i\)</span> 和 <span class="arithmatex">\(w_i\)</span> 独立且均值为0，那么对于正向传播过程</p>
-<div class="arithmatex">\[\text{Var}(y) = n \cdot \text{Var}(w) \text{Var}(x)\]</div>
-<p>为了维持输入输出的方差稳定即 <span class="arithmatex">\(\text{Var}(y) = \text{Var}(x)\)</span> 得到</p>
-<div class="arithmatex">\[\text{Var}(w) = \frac{1}{n} \quad (n = \text{fan}_\text{in})\]</div>
-<p>对于反向传播过程同理，结果为<span class="arithmatex">\(\text{Var}(w) = \frac{1}{\text{fan}_\text{out}}\)</span></p>
-<p>由于两者不可能同时满足（除非每层的宽度都一致），取调和平均数就得到了</p>
-<div class="arithmatex">\[\text{Var}(W) = \frac{2}{\text{fan}_\text{in}+\text{fan}_\text{out}}\]</div>
-<p>即Xavier初始化</p>
+<p>具体推导可见[[Xavier初始化]]论文阅读笔记。下面按照《动手学深度学习》的推导，分别考察前向传播和反向传播中的方差</p>
+<p>考虑没有激活函数和偏置的全连接层：</p>
+<div class="arithmatex">\[o_i = \sum_{j=1}^{n_\text{in}} w_{ij}x_j,\]</div>
+<p>其中权重 <span class="arithmatex">\(w_{ij}\)</span> 独立同分布，均值为0、方差为 <span class="arithmatex">\(\sigma^2\)</span> ；输入 <span class="arithmatex">\(x_j\)</span> 也独立同分布，均值为0、方差为 <span class="arithmatex">\(\gamma^2\)</span> ，并且与权重独立。于是</p>
+<div class="arithmatex">\[
+\begin{aligned}
+E[o_i] &amp;= \sum_{j=1}^{n_\text{in}} E[w_{ij}x_j]
+    = \sum_{j=1}^{n_\text{in}} E[w_{ij}]E[x_j] = 0, \\
+\mathrm{Var}[o_i] &amp;= E[o_i^2] - (E[o_i])^2 \\
+    &amp;= \sum_{j=1}^{n_\text{in}} E[w_{ij}^2x_j^2] \\
+    &amp;= \sum_{j=1}^{n_\text{in}} E[w_{ij}^2]E[x_j^2]
+     = n_\text{in}\sigma^2\gamma^2.
+\end{aligned}
+\]</div>
+<p>因此，若要使前向传播的方差保持稳定，需要 <span class="arithmatex">\(n_\text{in}\sigma^2=1\)</span> 。对反向传播作相同分析，则希望 <span class="arithmatex">\(n_\text{out}\sigma^2=1\)</span> ，其中 <span class="arithmatex">\(n_\text{out}\)</span> 是该层的输出数。除非 <span class="arithmatex">\(n_\text{in}=n_\text{out}\)</span> ，这两个条件无法同时满足；Xavier初始化在两者之间折中，令</p>
+<div class="arithmatex">\[\frac{1}{2}(n_\text{in}+n_\text{out})\sigma^2=1,\]</div>
+<p>从而得到权重方差</p>
+<div class="arithmatex">\[\sigma^2=\frac{2}{n_\text{in}+n_\text{out}}.\]</div>
+<p>因此，Xavier初始化通常从均值为0、方差为 <span class="arithmatex">\(\frac{2}{n_\text{in}+n_\text{out}}\)</span> 的高斯分布中采样权重。若改用均匀分布，由于 <span class="arithmatex">\(U(-a,a)\)</span> 的方差为 <span class="arithmatex">\(\frac{a^2}{3}\)</span> ，令两者相等可得取值范围</p>
+<div class="arithmatex">\[U\left(-\sqrt{\frac{6}{n_\text{in}+n_\text{out}}},\sqrt{\frac{6}{n_\text{in}+n_\text{out}}}\right).\]</div>
 <p>适用于sigmoid/tanh等激活函数</p>
 <h2 id="kaiming">Kaiming初始化<a class="headerlink" href="#kaiming" title="Permanent link">&para;</a></h2>
 <p>ReLU激活函数不再是对称的，在0处不满足线性假设，Xavier初始化推导的约定假设不成立。从直观上看，ReLU在负区间的值为0，相当于减少了一半的方差</p>
@@ -3852,7 +3871,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年9月14日 12:46:39 UTC">2026年9月14日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月13日 12:03:18 UTC">2026年12月13日</span>
   </span>
 
     

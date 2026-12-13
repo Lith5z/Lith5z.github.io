@@ -3774,6 +3774,7 @@
 <p>一条样本的梯度显然不能代表完整的数据集，这种偏差被称作“噪声”，有利于跳出局部最优，但是不够稳定；而且这样不能很好地利用现代GPU的并行特性</p>
 <p>综合得到的方法是小批量梯度下降Mini-batch Gradient Descent，在每一个epoch中，把数据集分为许多大小为32、64、128等大小的batch来计算梯度，每一个batch更新一次参数</p>
 <p>这种方法最为可行。事实上<strong>一般提到SGD，说的就是小批量梯度下降</strong>，而且AdamW等优化器也是分batch计算梯度的</p>
+<p>（用的是平均梯度，因为这样学习率和batch size就解耦了，否则大的batch size的梯度也大，不好调整参数）</p>
 <h2 id="_2">学习率<a class="headerlink" href="#_2" title="Permanent link">&para;</a></h2>
 <p>既然梯度本身也有数值大小，为什么还需要乘以学习率？</p>
 <p>这是“梯度决定方向，学习率决定步长”这句话误导人的地方</p>
@@ -3821,7 +3822,7 @@
     <span class="md-icon" title="最后更新">
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 13.1c-.1 0-.3.1-.4.2l-1 1 2.1 2.1 1-1c.2-.2.2-.6 0-.8l-1.3-1.3c-.1-.1-.2-.2-.4-.2m-1.9 1.8-6.1 6V23h2.1l6.1-6.1zM12.5 7v5.2l4 2.4-1 1L11 13V7zM11 21.9c-5.1-.5-9-4.8-9-9.9C2 6.5 6.5 2 12 2c5.3 0 9.6 4.1 10 9.3-.3-.1-.6-.2-1-.2s-.7.1-1 .2C19.6 7.2 16.2 4 12 4c-4.4 0-8 3.6-8 8 0 4.1 3.1 7.5 7.1 7.9l-.1.2z"/></svg>
     </span>
-    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年9月14日 12:46:39 UTC">2026年9月14日</span>
+    <span class="git-revision-date-localized-plugin git-revision-date-localized-plugin-date" title="2026年12月13日 12:03:18 UTC">2026年12月13日</span>
   </span>
 
     
