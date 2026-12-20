@@ -101,6 +101,7 @@ nav:
     - 数据结构和算法:
       - 滑动窗口: Code/sliding_window.md
   - 课程:
+    - 概述和课程推荐: Course/main_recommend.md
     - CS188 人工智能导论:
       - CS188 概述: Course/CS188/CS188_main.md
       - 搜索算法: Course/CS188/search_algorithm.md

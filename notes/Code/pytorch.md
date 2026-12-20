@@ -16,10 +16,7 @@ import torch
 
 tensor类包装了梯度等训练需要的信息，和np数组的使用基本一致
 
-`.item()` 把单元素的tensor转为标量；`.numel()` 统计张量中的元素总数
-
-创建时的参数`.requires_grad`
-bool，决定pytorch是否要对这个张量构建运算图，从而自动微分
+`.numel()` 统计张量中的元素总数
 
 `.backward()`只能对标量函数使用，注意grad默认会自动累积
 
@@ -170,13 +167,6 @@ tensor1 = trans(img)
 
 用于从数据集中加载每一个batch所需要的数据，返回一个X,y batch
 
-- `dataset` 传入Dataset类的实例
-- `batch_size`
-- `shuffle` bool，每个epoch是否要打乱batch的选定
-- `num_workers` 所用进程数量，默认为0
-- `pin_memory` 如果开启可以加速cpu到gpu的数据传输
-- `drop_last` bool，数据集不能被batch_size除尽的时候，最后一个剩余的batch要不要直接舍去
-
 ```py
 test_dataset = datasets.CIFAR10("D:\\dataset",
                                 train=True,
@@ -236,32 +226,23 @@ if __name__ == "__main__":
 
 ### nn.Module
 
-所有的神经网络都要继承nn.Module作为框架，并重写方法：
+所有模型，或者模型中的一个层（常用的nn.Linear就是nn.Module的子类）都要继承nn.Module作为框架，并重写方法：
 
-- `__init__` 在这里写好每一层是什么变换，之后在forward里调用
-- `forward(self,x)` 如何对一个batch的数据进行前向传播
+- `__init__` 在这里写好这个模块需要什么层/参数
+  - 注意自行创建的层（非nn.Module的子类），需要注册到`_modules`（字典）里，否则`.parameters()`/`.to()`/`state_dict()`等方法都不会执行，优化器拿不到参数
+  - 自行创建的需要更新的参数，用`self.weight = nn.Parameter(torch.randn())`这样的方式创建
+  - 不需要更新、但需保存/迁移设备的参数，要`self.register_buffer("rand_weight", torch.rand((20, 20)))`，才能进state_dict（默认是persistent=True，如果False就不进）和to
+  - 普通常量直接self.c = torch.tensor(...)
+- `forward(self,x)` 如何由输入得到输出（对于模型，就是对一个batch的数据进行前向传播），之后可以直接写`output = model(input)`
+- 反向传播和参数的初始化都会由pytorch自行处理（反向传播会根据实际计算关系自动微分；pytorch提供的层的初始化会自动调用编写好的`reset_parameters()`）
+  - 对于自行创建的参数，要自己def reset_parameters并且在__init__里调用
+  - `model.apply(init_fn)`会重新初始化，遍历的就是注册在_modules里的对象
 
-，之后训练部分直接写`output = model(input)`
-
-实例化的模型可以直接print，查看模型的结构
-
-### 连接层
-
-- `Linear` 等线性层
-    - `in_features` `out_features`
-- `Conv2d` 二维卷积层，同理还有1d 3d，具体参数见CNN笔记
-- `MaxPool2d` `AdaptiveAvgPool2d` 二维池化层
-- `BatchNorm2d` 二维正则化层，对过程中每层的结果进行标准化，加速收敛
-    - `num_features` 输入通道数
-- `Dropout`
-- `ReLU`等各类激活函数
-    - `inplace`参数决定是要写成`x = relu(x)`还是直接`relu(x)`，也就是是否原地操作
-
-线性层（得到预激活值） - 归一化层 - 激活函数层 - Dropout
+前向的一般顺序是：线性层（得到预激活值） - 归一化层 - 激活函数层 - Dropout
 
 ### Sequential
 
-简化前向传播的代码
+简化前向传播的代码，其实也是一个Module的子类
 
 ```py
 class Test(nn.Module):
@@ -280,16 +261,14 @@ class Test(nn.Module):
 
 但是，如果网络有跳跃的连接（比如ResNet的残差连接），就不能这样写了
 
-### 如何验证shape
+### 访问模型
 
-```py
-X = torch.randn(1, 3, 32, 32)
-model = MyCNN()
+访问模型的参数
+模型的参数不是Tensor类，是nn.Parameter类，包装了参数的数值（`.data`）、梯度信息（`.grad`）
 
-for layer in model.model:
-    X = layer(X)
-    print(layer.__class__.__name__, "output shape:\t", X.shape)
-```
+- 对于模型的一个层，可以用`.state_dict()`返回一个dict[str,Tensor]，直接访问参数的数值（之后保存模型参数也是保存的这个dict）
+- 对于模型的一个层，可以用`.bias`或者`.weight`访问参数，Parameter形式
+- 对于模型或者层，用`named_parameters()`返回(str,Parameter)的迭代器
 
 ### nn.init
 
@@ -297,67 +276,27 @@ for layer in model.model:
 
 权重使用`init.kaiming_uniform_(self.weight, a=math.sqrt(5))`，计算之后实际上就是在 Uniform(-1/√fan_in, 1/√fan_in) 分布中采样
 
-如果是ReLU激活函数，这里的分布应该再乘增益 根号2，而pytorch默认没有，导致`nn.Linear`默认初始化的权重标准差只有针对ReLU的标准Kaiming初始化的40%左右。浅层网络的影响不大，对于**深层网络，需要自行设置正确的gain数值**。
+> 如果是ReLU激活函数，这里的分布应该再乘增益 根号2，而pytorch默认没有，导致`nn.Linear`默认初始化的权重标准差只有针对ReLU的标准Kaiming初始化的40%左右。浅层网络的影响不大，对于**深层网络，需要自行设置正确的gain数值**。
 
 ### 手动初始化
 
-不同的激活函数需要不同的初始化公式，pytorch的做法是提供一个增益因子gain
+定义一个初始化函数，使用`net.apply()`运用到模型上，具体例子是
 
 ```py
-gain = nn.init.calculate_gain(
-    "leaky_relu", 0.2
-)  # leaky_relu with negative_slope=0.2
+def init_fn(m):
+    if isinstance(m, nn.Linear):
+        # 标准的 Kaiming 均匀初始化（针对 ReLU）
+        # a=0, mode='fan_in', nonlinearity='relu' 对应的 gain 自动取 sqrt(2)
+        torch.nn.init.kaiming_uniform_(m.weight, a=0, mode='fan_in', nonlinearity='relu')
+        # 偏置初始化为 0
+        if m.bias is not None:
+            init.constant_(m.bias, 0)
+net.apply(init_fn)
 ```
 
-会返回不同激活函数的推荐数值，比如Linear线性为1，sigmoid为1，ReLU为根号2等
-
-然后可以调用以下的初始化：
-
-- `.zeros_()` `.ones_()`可以手动初始化为全0、全1
 - 对于sigmoid和tanh使用的Xavier，要给定参数gain的数值，默认为1
-- 对于ReLU族使用的Kaiming，需要指定`nonlinearity`也就是所用的激活函数（默认leaky_relu，这时需要设置斜率`a`），pytorch会调用`calculate_gain`计算增益
+- 对于ReLU族使用的Kaiming，需要指定`nonlinearity`也就是所用的激活函数（默认leaky_relu，所以需要设置斜率`a`），pytorch会调用`calculate_gain`计算增益
 
-具体例子是
-
-```py
-import torch.nn as nn
-import torch.nn.init as init
-
-class EasyMLP(nn.Module):
-    def __init__(self):
-        super().__init__()
-        self.model = nn.Sequential(
-            nn.Linear(3072, 512),
-            nn.ReLU(),
-            nn.Dropout(0.3),
-            nn.Linear(512, 256),
-            nn.ReLU(),
-            nn.Dropout(0.4),
-            nn.Linear(256, 10),
-            # 不加softmax，因为交叉熵损失自带
-        )
-
-        # 在这里调用初始化
-        self._initialize_weights()
-
-    def _initialize_weights(self):
-        # 定义初始化规则
-        def init_fn(m):
-            if isinstance(m, nn.Linear):
-                # 标准的 Kaiming 均匀初始化（针对 ReLU）
-                # a=0, mode='fan_in', nonlinearity='relu' 对应的 gain 自动取 sqrt(2)
-                init.kaiming_uniform_(m.weight, a=0, mode='fan_in', nonlinearity='relu')
-                # 偏置初始化为 0
-                if m.bias is not None:
-                    init.constant_(m.bias, 0)
-        
-        # apply 会递归地遍历 self.model 的所有子模块，对每个子模块调用 init_fn
-        self.model.apply(init_fn)
-
-    def forward(self, x):
-        x = self.model(x)
-        return x
-```
 
 其他
 
@@ -365,7 +304,7 @@ class EasyMLP(nn.Module):
 
 所以如果需要复刻SELU论文中的效果，请自行传入`nonlinearity='linear'`让gain为1
 
-### 损失函数&反向传播
+### 损失函数&反向传播&优化器
 
 - nn.MSELoss
 - nn.CrossEntropyLoss （注意这个会对输入进行softmax，所以模型输出最后一步不需要加一个softmax）
@@ -381,25 +320,9 @@ output.backward() # 计算梯度
 
 调用`.backward()`计算的梯度会累积，每一个batch要清空梯度
 
-## torch.optim
-
-`import torch.optim as optim`
+`from torch import optim`
 
 要实例化优化器，传入的第一个参数是模型的所有参数`model.parameters()`
-
-```py
-# train_epoch内，每个batch更新一次
-loss_fn = nn.CrossEntropyLoss()
-optimizer = optim.SGD(model.parameters(), lr=0.001)
-for input, target in dataset:
-    optimizer.zero_grad() # 清空积累的梯度
-    output = model(input)
-    loss = loss_fn(output, target)
-    loss.backward()
-    optimizer.step() # 进行一次参数更新
-```
-
-不同优化器都有自己的参数，学习率是都有的
 
 ### LRScheduler
 
@@ -434,62 +357,36 @@ for epoch in range(1, EPOCHS + 1):
 - 平台衰减 `ReduceLROnPlateau` `mode`字符串min/max，衰减系数`factor`，平台期`patience`
 - `OneCycleLR` 配合SGD使用，注意在batch中step
 
-如果需要不同阶段使用不同调度器，比如warmup使用LinearLR，之后余弦退火，需要用`SequentialLR`来组合，如下：
-
-```py
-import torch
-from torch.optim.lr_scheduler import LinearLR, CosineAnnealingLR, SequentialLR
-
-# 1. 定义优化器（base_lr 设为 warmup 结束时的目标学习率）
-optimizer = torch.optim.Adam(model.parameters(), lr=0.1)  
-
-warmup_epochs = 5
-total_epochs = 100
-
-# 2. 预热调度器：从 base_lr * 0.01 线性增长到 base_lr（即 0.1）
-scheduler_warmup = LinearLR(
-    optimizer, 
-    start_factor=0.01,   # 初始 lr = 0.1 * 0.01 = 0.001
-    end_factor=1.0,      # 结束时 lr = 0.1 * 1.0 = 0.1
-    total_iters=warmup_epochs
-)
-
-# 3. 余弦退火调度器：从当前 lr（0.1）衰减到 eta_min（0）
-#    注意 T_max 设为剩余的轮数，这样训练结束恰好降到最低点
-scheduler_cosine = CosineAnnealingLR(
-    optimizer, 
-    T_max=total_epochs - warmup_epochs, 
-    eta_min=0
-)
-
-# 4. 顺序组合：前 5 个 epoch 用 warmup，之后切换到 cosine 并一直用到结束
-scheduler = SequentialLR(
-    optimizer, 
-    schedulers=[scheduler_warmup, scheduler_cosine], 
-    milestones=[warmup_epochs]  # 在第 5 个 epoch 结束时切换
-)
-```
+如果需要不同阶段使用不同调度器，比如warmup使用LinearLR，之后余弦退火，需要用`SequentialLR`来组合
 
 ## GPU训练
 
-使用cuda或者cpu训练，要全部所有的张量都在同一个设备上
+无论使用cuda或者cpu训练，计算使用的所有的张量都在同一个设备上
 
 需要添加`.to(device)`：
 
 - 数据X,y（原始数据集或者从loader中取出）
 - 实例化的model
 
-## 保存和加载
+注意，不经意地移动数据可能会显著降低性能。一个典型的错误如下：计算GPU上每个小批量的损失，并在命令行中将其报告给用户（或将其记录在NumPy ndarray中）时，将触发全局解释器锁，从而使所有GPU阻塞。最好是为GPU内部的日志分配内存，并且只移动较大的日志
+
+## 读写
+
+### 保存和加载模型
 
 ```py
 torch.save(model,"1.pth") # 完整保存
-torch.save(model.state_dict(),"2.pth") # 只保存参数，优先
+torch.save(model.state_dict(),"2.pth") # 只保存state_dict即(keys,values)参数名和参数，优先
 # 对应1
 modelA = torch.load("1.pth")
 # 对应2
 # 先实例化model
 modelB.load_state_dict(torch.load('2.pth', weights_only=True))
 ```
+
+这种方法除了保存nn.Module，也可以保存Tensor/自己创建的dict等各种对象
+
+注意`state_dict()`方法生成的是引用dict；`load_state_dict()`方法也只是拷贝参数的值，还是同一个对象，如果在加载参数之前就生成了优化器，优化器内参数依然指向该模型的参数
 
 在torchvision.models下提供了完成预训练的模型
 
@@ -498,36 +395,22 @@ vgg16 = models.vgg16(weights="default") # default使用预训练的参数
 vgg16.classifier[6] = nn.Linear(4096, 10)  # 替换
 ```
 
-## tensorboard
+### 访问模型的参数
 
-`from torch.utils.tensorboard import SummaryWriter`
+正如之前在nn.Module里介绍的，模型的参数分为三类：
 
-输出和打印日志用的
-```py
-writer = SummaryWriter("logs") # 指定路径，这里保存在logs文件夹
-for i in range(100):
-    writer.add_scalar("y=x",i,i)
-    # 第一个参数是tag标题
-    # 第二个参数是value，第三个是global_step
-writer.close()
-```
+| 挂法 | 会被优化器更新？ | 进 `state_dict`？ | 跟着 `.to(device)` 走？ |
+|---|---|---|---|
+| `nn.Parameter` | 是 | 是 | 是 |
+| `register_buffer(...)` | 否（`requires_grad=False`） | 是（默认 `persistent=True`；`persistent=False` 不进） | 是 |
+| 普通属性 `self.xxx = tensor` | 否 | 否 | 否 |
 
-也可以打开图片，注意需要传入tensor/np array/str
-```py
-img = Image.open("D:\\dataset\\hymenoptera_data\\train\\ants\\0013035.jpg")
-img_arr = np.array(img)
+除了直接`.weight`，访问的方法有下面几种
 
-writer = SummaryWriter("./logs") # 相对路径
-# 因为img_arr的shape是(height,width,channels)，需要匹配这个shape
-writer.add_image("test",img_arr,1,dataformats="HWC")
-writer.close()
-```
-
-默认保存在代码所在目录，在命令行中运行
-```bash
-tensorboard --logdir logs
-```
-就会在本地打开该日志
-
-也可以显示网络的结构
-`writer.add_graph(model,input)`
+| 接口 | 返回什么 | 含 Parameter？ | 含 buffer？ | 带名字 / 层级路径？ | 同一个共享参数出现几次 |
+|---|---|---|---|---|---|
+| `parameters()` | 所有注册的 Parameter 张量（迭代器） | 是 | 否 | 否 | 1 次（按对象去重） |
+| `named_parameters()` | `(name, tensor)` 对 | 是 | 否 | 是（`blocks.0.fc1.weight`） | 1 次（默认 `remove_duplicate=True`） |
+| `buffers()` | 所有注册的 buffer 张量 | 否 | 是 | 否 | 每个 buffer 1 次 |
+| `named_buffers()` | `(name, tensor)` 对 | 否 | 是 | 是 | 每个 buffer 1 次 |
+| `state_dict()` | `OrderedDict`：Parameter + 持久 buffer 的扁平快照（张量是**引用**、不是拷贝） | 是 | 是（`persistent=True` 的） | 是（层级用 `.` 拼） | 2 次（两个 key 指向同一块存储） |
